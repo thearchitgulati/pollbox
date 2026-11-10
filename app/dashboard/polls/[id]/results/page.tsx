@@ -6,14 +6,17 @@ import { getPoll, getResults, listVotes, publicUrl } from "@/lib/polls";
 import { PollError } from "@/lib/supabase";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ResultBars } from "@/components/ResultBars";
-import { LocalTime } from "@/components/LocalTime";
+import { VotersTable } from "@/components/VotersTable";
 import { CopyButton } from "@/components/CopyButton";
 import { PollActionButton } from "@/components/PollActions";
 
 export const dynamic = "force-dynamic";
 
-export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
+const first = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
+
+export default async function ResultsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const sp = await searchParams;
   const user = (await currentUser())!;
   let poll, results, votes;
   try {
@@ -39,25 +42,12 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         </div>
         <ResultBars results={results} />
         {votes.length > 0 && (
-          <div>
-            <h2 className="mb-2 text-sm font-semibold">Voters</h2>
-            <div className="overflow-x-auto rounded-xl border border-line">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-surface text-xs text-muted"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Voted for</th><th className="px-3 py-2 font-medium">IP</th><th className="px-3 py-2 font-medium">Device</th><th className="px-3 py-2 font-medium">When</th></tr></thead>
-                <tbody>
-                  {votes.map((v) => (
-                    <tr key={v.id} className="border-t border-line">
-                      <td className="px-3 py-2">{v.voter_name ?? <span className="text-muted">n/a</span>}</td>
-                      <td className="px-3 py-2">{v.option_texts.join(", ")}</td>
-                      <td className="px-3 py-2 tabular-nums">{v.ip_address ?? "n/a"}</td>
-                      <td className="px-3 py-2">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "n/a"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-muted"><LocalTime iso={v.created_at} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <VotersTable
+            votes={votes}
+            options={poll.options}
+            truncated={results.total_votes > votes.length}
+            initial={{ q: first(sp.q), option: first(sp.option), from: first(sp.from), to: first(sp.to) }}
+          />
         )}
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
           {poll.status === "draft" ? (

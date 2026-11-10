@@ -198,7 +198,7 @@ export async function getVoteTotal(pollId: string): Promise<number> {
   return count ?? 0;
 }
 
-export type VoteRecord = { id: string; voter_name: string | null; option_texts: string[]; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
+export type VoteRecord = { id: string; voter_name: string | null; option_ids: string[]; option_texts: string[]; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
 
 /** Per-voter audit rows for the poll owner's dashboard (newest first, capped at 500). */
 export async function listVotes(pollId: string, ownerId: string): Promise<VoteRecord[]> {
@@ -209,7 +209,10 @@ export async function listVotes(pollId: string, ownerId: string): Promise<VoteRe
   return (data ?? []).map((v: any) => ({
     id: v.id,
     voter_name: v.voter_name,
-    option_texts: [...(v.choices ?? [])].map((c: any) => c.option).filter(Boolean).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((o: any) => o.option_text),
+    ...(() => {
+      const opts = [...(v.choices ?? [])].map((c: any) => c.option).filter(Boolean).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+      return { option_ids: opts.map((o: any) => o.id as string), option_texts: opts.map((o: any) => o.option_text as string) };
+    })(),
     ip_address: v.ip_address,
     browser: v.browser,
     os: v.os,
