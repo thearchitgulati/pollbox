@@ -54,7 +54,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
           {poll.status === "draft" ? (
             <><span className="text-sm text-muted">Draft: not publicly visible.</span><PollActionButton id={poll.id} action="publish">Publish</PollActionButton></>
           ) : (
-            <><code className="max-w-full truncate rounded-lg bg-surface px-3 py-1.5 text-xs">{url}</code><CopyButton text={url} /></>
+            <><span className="text-sm font-medium">Voter's link</span><code className="max-w-full truncate rounded-lg bg-surface px-3 py-1.5 text-xs">{url}</code><CopyButton text={url} /></>
           )}
           {poll.status === "published" && <PollActionButton id={poll.id} action="close" confirm="Close this poll? It will stop accepting votes and can't be reopened.">Close poll</PollActionButton>}
         </div>
