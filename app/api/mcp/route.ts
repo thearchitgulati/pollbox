@@ -36,7 +36,7 @@ async function run<T>(fn: () => Promise<T>) {
 
 const pollId = z.string().uuid().describe("The poll's UUID");
 const options = z.array(z.string()).describe("2-6 unique option labels");
-const maxChoices = z.number().int().min(1).max(6).describe("How many options each voter may select in their single vote. 1 (default) = single choice; higher = multiple choice (checkboxes). Cannot exceed the number of options.");
+const maxChoices = z.number().int().min(1).max(6).describe("How many options each respondent may select in their single vote. 1 (default) = single choice; higher = multiple choice (checkboxes). Cannot exceed the number of options.");
 
 /** Registers only the tools this key/token is allowed to use, so tools/list reflects its permissions. */
 function buildServer({ userId, scopes }: AiAuth) {
@@ -69,7 +69,7 @@ function buildServer({ userId, scopes }: AiAuth) {
     }, ({ poll_id }) => run(async () => summary(await getPoll(poll_id, userId))));
 
     server.registerTool("get_poll_results", {
-      description: "Get vote counts and percentages for every option, including zero-vote options. total_votes is the number of voters; for multiple-choice polls (max_choices > 1) percentages are the share of voters who picked each option and can add up to more than 100%.",
+      description: "Get vote counts and percentages for every option, including zero-vote options. total_votes is the number of respondents; for multiple-choice polls (max_choices > 1) percentages are the share of respondents who picked each option and can add up to more than 100%.",
       inputSchema: { poll_id: pollId },
     }, ({ poll_id }) => run(() => getResults(poll_id, userId)));
   }

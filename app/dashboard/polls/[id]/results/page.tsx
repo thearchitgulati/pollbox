@@ -50,7 +50,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           {poll.status === "draft" ? (
             <><span className="text-sm text-muted">Draft: not publicly visible.</span><PollActionButton id={poll.id} action="publish">Publish</PollActionButton></>
           ) : (
-            <><span className="shrink-0 whitespace-nowrap text-sm font-medium">Voter's link</span><code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs" title={url}>{url}</code><CopyButton text={url} /></>
+            <><span className="shrink-0 whitespace-nowrap text-sm font-medium">Respondent's link</span><code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs" title={url}>{url}</code><CopyButton text={url} /></>
           )}
           {poll.status === "published" && <PollActionButton id={poll.id} action="close" confirm="Close this poll? It will stop accepting votes and can't be reopened.">Close poll</PollActionButton>}
         </div>

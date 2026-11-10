@@ -63,7 +63,7 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless). Two 
 - Accounts: email + scrypt-hashed password; dashboard and `/api/polls*` require an HTTP-only session cookie (only its SHA-256 is stored). Polls are scoped to their owner.
 - API keys: stored as SHA-256 (lookup) plus AES-256-GCM ciphertext (so the dashboard can reveal it on demand; never in page HTML).
 - Multiple choice: polls have `max_choices` (default 1). Each browser still submits one ballot (`unique(poll_id, voter_token_hash)`); a ballot holds up to `max_choices` options (`vote_choices`, enforced in `cast_vote` and by trigger). With more than one choice the voting page shows checkboxes, and result percentages are the share of voters, so they can total over 100%.
-- Votes record voter name, IP, user-agent and parsed browser/OS/device, visible only to the poll owner. The vote form does not display a notice about this.
+- Votes record respondent name, IP, user-agent and parsed browser/OS/device, visible only to the poll owner. The vote form does not display a notice about this.
 
 ## Known limitations
 

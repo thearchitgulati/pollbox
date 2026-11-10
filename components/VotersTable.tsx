@@ -8,7 +8,7 @@ export type VoterFilters = { q: string; option: string; from: string; to: string
 
 const EMPTY: VoterFilters = { q: "", option: "", from: "", to: "" };
 
-/** Filterable voters table. Always opens showing every voter; filtering runs in the browser so date ranges use the viewer's local time zone. */
+/** Filterable respondents table. Always opens showing everyone; filtering runs in the browser so date ranges use the viewer's local time zone. */
 export function VotersTable({ votes, options, truncated, filename }: { votes: VoteRecord[]; options: { id: string; option_text: string }[]; truncated: boolean; filename: string }) {
   const [f, setF] = useState<VoterFilters>(EMPTY);
   const set = (patch: Partial<VoterFilters>) => setF((cur) => ({ ...cur, ...patch }));
@@ -36,7 +36,7 @@ export function VotersTable({ votes, options, truncated, filename }: { votes: Vo
     const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${filename}-voters.csv`;
+    a.download = `${filename}-respondents.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -44,7 +44,7 @@ export function VotersTable({ votes, options, truncated, filename }: { votes: Vo
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">Voters <span className="font-normal text-muted">{active ? `${shown.length} of ${votes.length}` : votes.length}</span></h2>
+        <h2 className="text-sm font-semibold">Respondents <span className="font-normal text-muted">{active ? `${shown.length} of ${votes.length}` : votes.length}</span></h2>
         <button className="btn-ghost !px-3 !py-1.5" onClick={exportCsv} disabled={shown.length === 0}><Download size={14} />Export CSV</button>
       </div>
 
@@ -84,11 +84,11 @@ export function VotersTable({ votes, options, truncated, filename }: { votes: Vo
                 <td className="whitespace-nowrap px-3 py-2 text-muted"><LocalTime iso={v.created_at} /></td>
               </tr>
             ))}
-            {shown.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">No voters match these filters.</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">No respondents match these filters.</td></tr>}
           </tbody>
         </table>
       </div>
-      {truncated && <p className="mt-2 text-xs text-muted">Showing the latest {votes.length} voters only.</p>}
+      {truncated && <p className="mt-2 text-xs text-muted">Showing the latest {votes.length} respondents only.</p>}
     </div>
   );
 }
