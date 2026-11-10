@@ -2,6 +2,8 @@
 
 Polls you create by talking to Claude. Claude calls PollBox's remote MCP server; PollBox stores the poll in Supabase and serves a public voting link. PollBox contains **no AI code and no AI API keys**.
 
+**Live:** https://pollbox-archit-gulati-s-projects.vercel.app · **MCP:** https://pollbox-archit-gulati-s-projects.vercel.app/api/mcp · **Demo poll:** /p/when-should-we-hold-our-weekly-team-meet-36a0bc
+
 Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres · official MCP TypeScript SDK (Streamable HTTP) · Vercel.
 
 ## Setup
@@ -24,6 +26,8 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
 ## Deploy (Vercel)
 
 `vercel link`, add the six env vars (`vercel env add ...`), then `vercel --prod`. Set `NEXT_PUBLIC_APP_URL` to the production URL.
+
+**Important:** turn off *Vercel Authentication* (Project → Settings → Deployment Protection), otherwise public poll links and the MCP endpoint sit behind a Vercel login. The app has its own protection (MCP bearer token, owner cookie).
 
 ## Connect Claude
 
