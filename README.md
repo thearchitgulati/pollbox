@@ -69,7 +69,7 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless). Two 
 - Single-owner workspace: no accounts. Schema has no `owner_id` yet.
 - Closed polls can't be reopened. Poll deletion isn't exposed in UI/MCP (FKs cascade if done in SQL).
 - OAuth is single-owner: approving requires the owner access key, and every approved client gets full control of all polls (one scope). Refresh tokens last 30 days and aren't rotated; revoke by rotating `POLLBOX_OAUTH_SECRET`. Access tokens last 1 hour.
-- The OAuth flow is tested with a scripted client (`26` checks); not yet verified from the real claude.ai or ChatGPT UI.
+- The OAuth flow is tested with a scripted client (26 checks) and end to end from the real ChatGPT UI (custom MCP server, OAuth connect, create/publish, results, close; results matched the database). claude.ai is not yet verified: its custom-connector option is disabled on an organisation account unless an owner enables it.
 
 ## Demo script
 
