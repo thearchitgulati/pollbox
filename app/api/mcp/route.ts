@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { safeEqual } from "@/lib/auth";
+import { resourceMetadataUrl, validAccessToken } from "@/lib/oauth";
 import { closePoll, createPoll, getPoll, getResults, publishPoll, publicUrl, updatePoll, type Poll } from "@/lib/polls";
 import { PollError } from "@/lib/supabase";
 import { descriptionSchema, titleSchema } from "@/lib/validation";
@@ -73,14 +74,16 @@ function buildServer() {
 function unauthorized() {
   return new Response(JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null }), {
     status: 401,
-    headers: { "content-type": "application/json", "www-authenticate": 'Bearer realm="pollbox"' },
+    headers: { "content-type": "application/json", "www-authenticate": `Bearer realm="pollbox", resource_metadata="${resourceMetadataUrl()}"` },
   });
 }
 
 async function handle(req: Request): Promise<Response> {
-  const token = process.env.POLLBOX_MCP_TOKEN;
+  // Accepts either the static bearer token (Claude Code, API clients) or an OAuth access token (claude.ai, ChatGPT).
+  const staticToken = process.env.POLLBOX_MCP_TOKEN;
   const m = /^Bearer (.+)$/.exec(req.headers.get("authorization") ?? "");
-  if (!token || !m || !safeEqual(m[1], token)) return unauthorized();
+  const ok = !!m && ((!!staticToken && safeEqual(m[1], staticToken)) || validAccessToken(m[1]));
+  if (!ok) return unauthorized();
 
   // Stateless: a fresh server + transport per request, JSON responses (no SSE needed on serverless).
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

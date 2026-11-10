@@ -8,7 +8,7 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
 
 ## Setup
 
-1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql` in order in the SQL editor.
+1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql`, `0004_oauth_codes.sql` in order in the SQL editor.
 2. `cp .env.example .env.local` and fill in:
 
    | Variable | Where it comes from |
@@ -18,6 +18,7 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
    | `SUPABASE_SERVICE_ROLE_KEY` | Same page, `service_role` key. **Server only.** |
    | `POLLBOX_MCP_TOKEN` | You generate: `openssl rand -hex 32` |
    | `POLLBOX_OWNER_SECRET` | You generate: the dashboard login key |
+   | `POLLBOX_OAUTH_SECRET` | You generate: `openssl rand -hex 32`. Signs OAuth client ids, codes and tokens. Rotating it revokes every OAuth session. |
    | `NEXT_PUBLIC_APP_URL` | Your deployed URL (or `http://localhost:3000`) |
 
 3. `npm install && npm run test:db && npm run seed && npm run dev`
@@ -31,7 +32,10 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
 
 ## Connect Claude
 
-MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless, `Authorization: Bearer <POLLBOX_MCP_TOKEN>`).
+MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless). Two ways to authenticate:
+
+- **OAuth 2.1** (claude.ai and ChatGPT custom connectors): paste the endpoint URL only. You'll be sent to PollBox's consent page and approve with the owner access key (`POLLBOX_OWNER_SECRET`).
+- **Static bearer token** (Claude Code, API clients): `Authorization: Bearer <POLLBOX_MCP_TOKEN>`.
 
 - **Claude Code**: 
   `claude mcp add --transport http pollbox https://<your-domain>/api/mcp --header "Authorization: Bearer <POLLBOX_MCP_TOKEN>"`
@@ -39,13 +43,13 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless, `Auth
   ```json
   { "mcpServers": { "pollbox": { "command": "npx", "args": ["-y", "mcp-remote", "https://<your-domain>/api/mcp", "--header", "Authorization:${AUTH}"], "env": { "AUTH": "Bearer <POLLBOX_MCP_TOKEN>" } } } }
   ```
-- **Compatibility limitation**: claude.ai's "custom connector" UI supports OAuth or no auth, not a static bearer header. This project does not implement OAuth, and I did not disable auth to work around it. Use Claude Code or Claude Desktop as above, or add an OAuth layer.
+- **claude.ai / ChatGPT**: Settings → Connectors → add custom connector → URL `https://<your-domain>/api/mcp`, leave auth fields empty. They discover OAuth automatically (RFC 9728 / 8414), register themselves (RFC 7591), and use PKCE.
 
 - **OpenAI GPT (Responses API)**: add a remote MCP tool pointing at the endpoint, passing the token as `authorization`:
   ```js
   tools: [{ type: "mcp", server_label: "pollbox", server_url: "https://<your-domain>/api/mcp", authorization: "<POLLBOX_MCP_TOKEN>", require_approval: "never" }]
   ```
-  *Not yet tested against OpenAI; the endpoint is standard Streamable HTTP MCP.* ChatGPT's own connector UI expects OAuth or no auth, so it has the same limitation as claude.ai below.
+  *Not yet tested against OpenAI; the endpoint is standard Streamable HTTP MCP.* 
 
 ## Tools
 
@@ -64,7 +68,8 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless, `Auth
 - Rate limiting is in-memory, so it is per serverless instance (best effort). The DB constraint is the real guard.
 - Single-owner workspace: no accounts. Schema has no `owner_id` yet.
 - Closed polls can't be reopened. Poll deletion isn't exposed in UI/MCP (FKs cascade if done in SQL).
-- claude.ai custom connectors aren't supported (see above).
+- OAuth is single-owner: approving requires the owner access key, and every approved client gets full control of all polls (one scope). Refresh tokens last 30 days and aren't rotated; revoke by rotating `POLLBOX_OAUTH_SECRET`. Access tokens last 1 hour.
+- The OAuth flow is tested with a scripted client (`26` checks); not yet verified from the real claude.ai or ChatGPT UI.
 
 ## Demo script
 

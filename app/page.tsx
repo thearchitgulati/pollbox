@@ -58,7 +58,7 @@ export default function Landing() {
         <blockquote className="mt-6 rounded-xl border-l-4 border-brand bg-brand-soft p-4 text-sm">“Create a poll asking my team which day works best for our weekly meeting. Options: Monday, Tuesday, Wednesday, Thursday.”</blockquote>
 
         <h3 className="mt-12 text-lg font-semibold tracking-tight">Connect your assistant</h3>
-        <p className="mt-2 text-sm text-muted">Endpoint: <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/api/mcp</code> (Streamable HTTP, bearer-token auth).</p>
+        <p className="mt-2 text-sm text-muted">Endpoint: <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/api/mcp</code> (Streamable HTTP; OAuth 2.1 or bearer token).</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="card p-5">
             <p className="font-semibold">Anthropic Claude</p>
@@ -78,7 +78,10 @@ export default function Landing() {
 }]`}</pre>
           </div>
         </div>
-        <p className="mt-4 text-xs text-muted">Chat apps that only offer a “custom connector” screen (claude.ai, ChatGPT) generally require OAuth or no authentication rather than a static token, which PollBox doesn’t support yet.</p>
+        <div className="card mt-4 p-5">
+          <p className="font-semibold">claude.ai and ChatGPT connectors</p>
+          <p className="mt-1 text-sm text-muted">Add a custom connector and paste the endpoint URL, <code className="rounded bg-surface px-1.5 py-0.5 text-xs">&lt;your-url&gt;/api/mcp</code>. No token needed: PollBox supports OAuth, so you’ll be asked to approve once with your owner access key.</p>
+        </div>
       </section>
 
       <footer className="border-t border-line py-8 text-center text-sm text-muted">© PollBox</footer>

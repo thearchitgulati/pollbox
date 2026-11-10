@@ -1,0 +1,140 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { appUrl } from "./polls";
+import { PollError } from "./supabase";
+
+export const SCOPE = "polls";
+export const ACCESS_TTL_S = 60 * 60;
+export const REFRESH_TTL_S = 60 * 60 * 24 * 30;
+export const CODE_TTL_S = 5 * 60;
+
+export const issuer = () => appUrl();
+export const mcpResource = () => `${appUrl()}/api/mcp`;
+export const resourceMetadataUrl = () => `${appUrl()}/.well-known/oauth-protected-resource/api/mcp`;
+
+function key(): string {
+  const s = process.env.POLLBOX_OAUTH_SECRET;
+  if (!s || s.length < 16) throw new PollError("config", "POLLBOX_OAUTH_SECRET is not configured");
+  return s;
+}
+
+/** Stateless signed token: base64url(payload).base64url(HMAC-SHA256). `typ` is inside the signed payload. */
+export function sign(payload: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${body}.${createHmac("sha256", key()).update(body).digest("base64url")}`;
+}
+
+export function verify<T extends { typ: string; exp?: number }>(token: string, typ: string): T | null {
+  const parts = token.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  const expected = createHmac("sha256", key()).update(parts[0]).digest();
+  const got = Buffer.from(parts[1], "base64url");
+  if (got.length !== expected.length || !timingSafeEqual(got, expected)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(parts[0], "base64url").toString()) as T;
+    if (p.typ !== typ) return null;
+    if (p.exp !== undefined && p.exp * 1000 < Date.now()) return null;
+    return p;
+  } catch {
+    return null;
+  }
+}
+
+export const now = () => Math.floor(Date.now() / 1000);
+
+export type ClientToken = { typ: "client"; redirect_uris: string[]; name: string; iat: number };
+
+/** https, loopback http, or a non-dangerous custom scheme (native apps). No fragments. */
+export function validRedirectUri(u: unknown): u is string {
+  if (typeof u !== "string" || u.length > 500) return false;
+  let url: URL;
+  try {
+    url = new URL(u);
+  } catch {
+    return false;
+  }
+  if (url.hash) return false;
+  if (["javascript:", "data:", "vbscript:", "file:", "blob:", "about:"].includes(url.protocol)) return false;
+  if (url.protocol === "http:") return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  return true;
+}
+
+export type AuthRequest = {
+  client_id: string;
+  client_name: string;
+  redirect_uri: string;
+  state?: string;
+  code_challenge: string;
+  resource?: string;
+  scope: string;
+};
+
+const sameResource = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
+
+export function checkResource(resource: string | undefined): boolean {
+  return !resource || sameResource(resource, mcpResource());
+}
+
+export function parseAuthRequest(get: (k: string) => string | undefined): { ok: true; req: AuthRequest } | { ok: false; error: string } {
+  if (get("response_type") !== "code") return { ok: false, error: "Unsupported response_type (must be \"code\")." };
+  const client_id = get("client_id") ?? "";
+  const client = verify<ClientToken>(client_id, "client");
+  if (!client) return { ok: false, error: "Unknown client. Re-add the connector so it registers again." };
+  const redirect_uri = get("redirect_uri") ?? "";
+  if (!client.redirect_uris.includes(redirect_uri)) return { ok: false, error: "redirect_uri doesn't match the client's registration." };
+  const code_challenge = get("code_challenge") ?? "";
+  if (get("code_challenge_method") !== "S256" || !/^[A-Za-z0-9_-]{43}$/.test(code_challenge)) return { ok: false, error: "PKCE with code_challenge_method=S256 is required." };
+  const resource = get("resource") || undefined;
+  if (!checkResource(resource)) return { ok: false, error: "Unknown resource." };
+  return { ok: true, req: { client_id, client_name: client.name, redirect_uri, state: get("state") || undefined, code_challenge, resource, scope: SCOPE } };
+}
+
+export const pkceMatches = (verifier: string, challenge: string) => {
+  if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) return false;
+  const a = Buffer.from(createHash("sha256").update(verifier).digest("base64url"));
+  const b = Buffer.from(challenge);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+export const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-allow-headers": "content-type, authorization, mcp-protocol-version",
+};
+
+export function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS, ...extra } });
+}
+
+export const preflight = () => new Response(null, { status: 204, headers: CORS });
+
+export const protectedResourceMetadata = () => ({
+  resource: mcpResource(),
+  authorization_servers: [issuer()],
+  bearer_methods_supported: ["header"],
+  scopes_supported: [SCOPE],
+  resource_name: "PollBox",
+});
+
+export const authServerMetadata = () => ({
+  issuer: issuer(),
+  authorization_endpoint: `${issuer()}/oauth/authorize`,
+  token_endpoint: `${issuer()}/api/oauth/token`,
+  registration_endpoint: `${issuer()}/api/oauth/register`,
+  response_types_supported: ["code"],
+  grant_types_supported: ["authorization_code", "refresh_token"],
+  code_challenge_methods_supported: ["S256"],
+  token_endpoint_auth_methods_supported: ["none"],
+  scopes_supported: [SCOPE],
+});
+
+export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+
+/** True when `token` is a valid, unexpired OAuth access token for this MCP resource. */
+export function validAccessToken(token: string): boolean {
+  try {
+    const p = verify<{ typ: "at"; aud?: string; exp: number }>(token, "at");
+    return !!p && (!p.aud || sameResource(p.aud, mcpResource()));
+  } catch {
+    return false;
+  }
+}
