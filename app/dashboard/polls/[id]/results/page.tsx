@@ -46,13 +46,21 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             filename={poll.slug}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 sm:flex-nowrap">
+        <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center">
           {poll.status === "draft" ? (
-            <><span className="text-sm text-muted">Draft: not publicly visible.</span><PollActionButton id={poll.id} action="publish">Publish</PollActionButton></>
+            <div className="flex flex-wrap items-center gap-3"><span className="text-sm text-muted">Draft: not publicly visible.</span><PollActionButton id={poll.id} action="publish">Publish</PollActionButton></div>
           ) : (
-            <><span className="shrink-0 whitespace-nowrap text-sm font-medium">Respondent's link</span><code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs" title={url}>{url}</code><CopyButton text={url} /></>
+            <>
+              <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+                <span className="shrink-0 whitespace-nowrap text-sm font-medium">Respondent's link</span>
+                <code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs" title={url}>{url}</code>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                <CopyButton text={url} />
+                {poll.status === "published" && <PollActionButton id={poll.id} action="close" confirm="Close this poll? It will stop accepting votes and can't be reopened.">Close poll</PollActionButton>}
+              </div>
+            </>
           )}
-          {poll.status === "published" && <PollActionButton id={poll.id} action="close" confirm="Close this poll? It will stop accepting votes and can't be reopened.">Close poll</PollActionButton>}
         </div>
       </div>
     </>

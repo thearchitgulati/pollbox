@@ -71,7 +71,22 @@ export function VotersTable({ votes, options, truncated, filename }: { votes: Vo
         <button className="btn-ghost !py-2 sm:col-span-2 lg:col-span-1" onClick={() => setF(EMPTY)} disabled={!active}><X size={14} />Clear</button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-line">
+      {/* Phones: one card per respondent. The wide table is for sm and up. */}
+      <ul className="space-y-2 sm:hidden">
+        {shown.map((v) => (
+          <li key={v.id} className="rounded-xl border border-line p-3 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{v.voter_name ?? <span className="text-muted">n/a</span>}</span>
+              <span className="shrink-0 text-xs text-muted"><LocalTime iso={v.created_at} /></span>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">{v.option_texts.map((t, i) => <span key={i} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand [overflow-wrap:anywhere]">{t}</span>)}</div>
+            <p className="mt-2 text-xs text-muted [overflow-wrap:anywhere]">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "Device n/a"} · {v.ip_address ?? "IP n/a"}</p>
+          </li>
+        ))}
+        {shown.length === 0 && <li className="rounded-xl border border-line px-3 py-6 text-center text-sm text-muted">No respondents match these filters.</li>}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-line sm:block">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-surface text-xs text-muted"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Voted for</th><th className="px-3 py-2 font-medium">IP</th><th className="px-3 py-2 font-medium">Device</th><th className="px-3 py-2 font-medium">When</th></tr></thead>
           <tbody>
@@ -79,7 +94,7 @@ export function VotersTable({ votes, options, truncated, filename }: { votes: Vo
               <tr key={v.id} className="border-t border-line">
                 <td className="max-w-[12rem] px-3 py-2 [overflow-wrap:anywhere]">{v.voter_name ?? <span className="text-muted">n/a</span>}</td>
                 <td className="max-w-[16rem] px-3 py-2 [overflow-wrap:anywhere]">{v.option_texts.join(", ")}</td>
-                <td className="px-3 py-2 tabular-nums [overflow-wrap:anywhere]">{v.ip_address ?? "n/a"}</td>
+                <td className="whitespace-nowrap px-3 py-2 tabular-nums">{v.ip_address ?? "n/a"}</td>
                 <td className="px-3 py-2">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "n/a"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-muted"><LocalTime iso={v.created_at} /></td>
               </tr>
