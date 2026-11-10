@@ -1,24 +1,17 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Download, Search, X } from "lucide-react";
+import { ChevronDown, Download, Search, X } from "lucide-react";
 import { LocalTime } from "./LocalTime";
 import type { VoteRecord } from "@/lib/polls";
 
 export type VoterFilters = { q: string; option: string; from: string; to: string };
 
-const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const EMPTY: VoterFilters = { q: "", option: "", from: "", to: "" };
 
-/** Filterable voters table. Filtering runs in the browser so date ranges use the viewer's local time zone; filters are mirrored into the URL so a view can be shared. */
-export function VotersTable({ votes, options, initial, truncated, filename }: { votes: VoteRecord[]; options: { id: string; option_text: string }[]; initial: VoterFilters; truncated: boolean; filename: string }) {
-  const [f, setF] = useState<VoterFilters>({ q: initial.q, option: options.some((o) => o.id === initial.option) ? initial.option : "", from: isDay(initial.from) ? initial.from : "", to: isDay(initial.to) ? initial.to : "" });
-
-  function set(patch: Partial<VoterFilters>) {
-    const next = { ...f, ...patch };
-    setF(next);
-    const qs = new URLSearchParams();
-    for (const [k, v] of Object.entries(next)) if (v) qs.set(k, v);
-    window.history.replaceState(null, "", qs.size ? `?${qs}` : window.location.pathname);
-  }
+/** Filterable voters table. Always opens showing every voter; filtering runs in the browser so date ranges use the viewer's local time zone. */
+export function VotersTable({ votes, options, truncated, filename }: { votes: VoteRecord[]; options: { id: string; option_text: string }[]; truncated: boolean; filename: string }) {
+  const [f, setF] = useState<VoterFilters>(EMPTY);
+  const set = (patch: Partial<VoterFilters>) => setF((cur) => ({ ...cur, ...patch }));
 
   const shown = useMemo(() => {
     const q = f.q.trim().toLowerCase();
@@ -65,14 +58,17 @@ export function VotersTable({ votes, options, initial, truncated, filename }: { 
         </label>
         <label className="block text-xs text-muted">
           <span className="mb-1 block">Voted for</span>
-          <select className="input !py-2 text-sm" value={f.option} onChange={(e) => set({ option: e.target.value })}>
-            <option value="">All options</option>
-            {options.map((o) => <option key={o.id} value={o.id}>{o.option_text}</option>)}
-          </select>
+          <span className="relative block">
+            <select className="input appearance-none truncate !py-2 !pr-9 text-left text-sm text-ink" title={options.find((o) => o.id === f.option)?.option_text ?? "All options"} value={f.option} onChange={(e) => set({ option: e.target.value })}>
+              <option value="">All options</option>
+              {options.map((o) => <option key={o.id} value={o.id}>{o.option_text}</option>)}
+            </select>
+            <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+          </span>
         </label>
         <label className="block text-xs text-muted"><span className="mb-1 block">From</span><input type="date" className="input !py-2 text-sm" value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
         <label className="block text-xs text-muted"><span className="mb-1 block">To</span><input type="date" className="input !py-2 text-sm" value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
-        <button className="btn-ghost !py-2 sm:col-span-2 lg:col-span-1" onClick={() => set({ q: "", option: "", from: "", to: "" })} disabled={!active}><X size={14} />Clear</button>
+        <button className="btn-ghost !py-2 sm:col-span-2 lg:col-span-1" onClick={() => setF(EMPTY)} disabled={!active}><X size={14} />Clear</button>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-line">

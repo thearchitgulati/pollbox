@@ -12,11 +12,8 @@ import { PollActionButton } from "@/components/PollActions";
 
 export const dynamic = "force-dynamic";
 
-const first = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
-
-export default async function ResultsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sp = await searchParams;
   const user = (await currentUser())!;
   let poll, results, votes;
   try {
@@ -47,14 +44,13 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
             options={poll.options}
             truncated={results.total_votes > votes.length}
             filename={poll.slug}
-            initial={{ q: first(sp.q), option: first(sp.option), from: first(sp.from), to: first(sp.to) }}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 sm:flex-nowrap">
           {poll.status === "draft" ? (
             <><span className="text-sm text-muted">Draft: not publicly visible.</span><PollActionButton id={poll.id} action="publish">Publish</PollActionButton></>
           ) : (
-            <><span className="text-sm font-medium">Voter's link</span><code className="max-w-full truncate rounded-lg bg-surface px-3 py-1.5 text-xs">{url}</code><CopyButton text={url} /></>
+            <><span className="shrink-0 whitespace-nowrap text-sm font-medium">Voter's link</span><code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs" title={url}>{url}</code><CopyButton text={url} /></>
           )}
           {poll.status === "published" && <PollActionButton id={poll.id} action="close" confirm="Close this poll? It will stop accepting votes and can't be reopened.">Close poll</PollActionButton>}
         </div>
