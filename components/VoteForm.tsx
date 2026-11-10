@@ -43,6 +43,7 @@ export function VoteForm({ slug, options, votedOptionId, closed, totalVotes }: P
     return (
       <div className="space-y-3">
         {justVoted && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700"><CheckCircle2 size={18} />Thanks, your vote has been recorded.</p>}
+        {chosen && !justVoted && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand">This poll can only be voted once per user, and you've already voted.</p>}
         <ul className="space-y-3">
           {options.map((o) => {
             const mine = o.id === chosen;
