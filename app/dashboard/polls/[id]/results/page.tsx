@@ -46,6 +46,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
             votes={votes}
             options={poll.options}
             truncated={results.total_votes > votes.length}
+            filename={poll.slug}
             initial={{ q: first(sp.q), option: first(sp.option), from: first(sp.from), to: first(sp.to) }}
           />
         )}
