@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect("/login");
   return (
     <div className="min-h-screen bg-surface md:flex">
-      <aside className="flex items-center justify-between gap-4 border-b border-line bg-white p-4 md:min-h-screen md:w-56 md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r">
+      <aside className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-white p-4 md:h-screen md:w-56 md:shrink-0 md:self-start md:overflow-y-auto md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r">
         <Logo href="/dashboard" />
         <nav className="flex gap-4 text-sm md:mt-6 md:flex-col md:gap-1">
           <Link href="/dashboard" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><LayoutList size={16} />Polls</Link>
