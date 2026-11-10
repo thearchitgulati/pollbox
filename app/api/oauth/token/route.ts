@@ -41,9 +41,11 @@ export async function POST(req: Request) {
     if (code.redirect_uri !== p.redirect_uri) return err("invalid_grant", "redirect_uri mismatch");
     if (!pkceMatches(p.code_verifier ?? "", code.code_challenge)) return err("invalid_grant", "PKCE verification failed");
     // Single use: the jti may only ever be inserted once.
-    const { error } = await db().from("oauth_used_codes").insert({ jti: code.jti, expires_at: new Date(code.exp * 1000).toISOString() });
+    if (!code.uid) return err("invalid_grant", "Invalid or expired code");
+    const { error } = await db().from("oauth_used_codes").insert({ jti: code.jti, expires_at: new Date(code.exp * 1000).toISOString(), user_id: code.uid, client_name: client.name, scope: code.scope });
     if (error) return error.code === "23505" ? err("invalid_grant", "Code already used") : err("server_error", "Could not record code use", 500);
-    await db().from("oauth_used_codes").delete().lt("expires_at", new Date().toISOString());
+    // Rows double as an audit trail of connections, so only prune ones expired for over 90 days.
+    await db().from("oauth_used_codes").delete().lt("expires_at", new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString());
     return issue(code.uid, code.client_id, code.scope);
   }
 

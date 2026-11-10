@@ -8,7 +8,7 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
 
 ## Setup
 
-1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql`, `0004_oauth_codes.sql`, `0005_users_keys_voter_data.sql` in order in the SQL editor.
+1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql`, `0004_oauth_codes.sql`, `0005_users_keys_voter_data.sql`, `0006_oauth_codes_user_link.sql` in order in the SQL editor.
 2. `cp .env.example .env.local` and fill in:
 
    | Variable | Where it comes from |
