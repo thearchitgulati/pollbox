@@ -21,7 +21,7 @@ export default async function EditPoll({ params }: { params: Promise<{ id: strin
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Edit poll</h1>
-      <PollForm initial={{ id: poll.id, title: poll.title, description: poll.description ?? "", options: poll.options.map((o) => o.option_text), status: poll.status, locked: votes > 0 }} />
+      <PollForm initial={{ id: poll.id, title: poll.title, description: poll.description ?? "", options: poll.options.map((o) => o.option_text), status: poll.status, locked: votes > 0, maxChoices: poll.max_choices }} />
     </>
   );
 }

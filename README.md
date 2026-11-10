@@ -8,7 +8,7 @@ Stack: Next.js (App Router) · TypeScript · Tailwind v4 · Supabase Postgres ·
 
 ## Setup
 
-1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql`, `0004_oauth_codes.sql`, `0005_users_keys_voter_data.sql`, `0006_oauth_codes_user_link.sql` in order in the SQL editor.
+1. **Supabase**: create a project, then run `supabase/migrations/0001_init.sql`, `0002_replace_options.sql`, `0003_counts.sql`, `0004_oauth_codes.sql`, `0005_users_keys_voter_data.sql`, `0006_oauth_codes_user_link.sql`, `0007_multiple_choice.sql` in order in the SQL editor.
 2. `cp .env.example .env.local` and fill in:
 
    | Variable | Where it comes from |
@@ -62,6 +62,7 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless). Two 
 - Voter token: random 256-bit value in an HTTP-only, SameSite=Lax (Secure in production) cookie; only a salted SHA-256 hash is stored.
 - Accounts: email + scrypt-hashed password; dashboard and `/api/polls*` require an HTTP-only session cookie (only its SHA-256 is stored). Polls are scoped to their owner.
 - API keys: stored as SHA-256 (lookup) plus AES-256-GCM ciphertext (so the dashboard can reveal it on demand; never in page HTML).
+- Multiple choice: polls have `max_choices` (default 1). Each browser still submits one ballot (`unique(poll_id, voter_token_hash)`); a ballot holds up to `max_choices` options (`vote_choices`, enforced in `cast_vote` and by trigger). With more than one choice the voting page shows checkboxes, and result percentages are the share of voters, so they can total over 100%.
 - Votes record voter name, IP, user-agent and parsed browser/OS/device, visible only to the poll owner. The vote form does not display a notice about this.
 
 ## Known limitations

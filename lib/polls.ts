@@ -13,6 +13,7 @@ export type Poll = {
   status: PollStatus;
   is_demo: boolean;
   owner_id: string | null;
+  max_choices: number;
   created_at: string;
   updated_at: string;
   published_at: string | null;
@@ -22,10 +23,11 @@ export type PollResults = {
   poll_id: string;
   title: string;
   status: PollStatus;
+  max_choices: number;
   total_votes: number;
   options: { option_id: string; option_text: string; votes: number; percentage: number }[];
 };
-export type VoteOutcome = "ok" | "already_voted" | "closed" | "not_found" | "invalid_option";
+export type VoteOutcome = "ok" | "already_voted" | "closed" | "not_found" | "invalid_option" | "invalid_selection";
 
 export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 export const publicUrl = (slug: string) => `${appUrl()}/p/${slug}`;
@@ -72,8 +74,8 @@ export async function getPublicPollBySlug(slug: string): Promise<Poll | null> {
 export async function createPoll(input: unknown, ownerId: string | null): Promise<Poll> {
   const parsed = createPollSchema.safeParse(input);
   if (!parsed.success) throw new PollError("invalid", firstIssue(parsed.error));
-  const { title, description, options } = parsed.data;
-  const { data, error } = await db().from("polls").insert({ title, description: description || null, slug: slugify(title), owner_id: ownerId }).select("id").single();
+  const { title, description, options, max_choices } = parsed.data;
+  const { data, error } = await db().from("polls").insert({ title, description: description || null, slug: slugify(title), owner_id: ownerId, max_choices: max_choices ?? 1 }).select("id").single();
   if (error) throw dbError(error);
   const { error: optErr } = await db().from("poll_options").insert(options.map((option_text, position) => ({ poll_id: data.id, option_text, position })));
   if (optErr) {
@@ -87,15 +89,22 @@ export async function updatePoll(id: string, input: unknown, ownerId: string): P
   const pollId = parseId(id);
   const parsed = updatePollSchema.safeParse(input);
   if (!parsed.success) throw new PollError("invalid", firstIssue(parsed.error));
-  const { title, description, options } = parsed.data;
+  const { title, description, options, max_choices } = parsed.data;
   const current = await getPoll(pollId, ownerId);
   if (current.status === "closed") throw new PollError("conflict", "Closed polls cannot be edited");
+  if (max_choices !== undefined && max_choices !== current.max_choices && (await getVoteTotal(pollId)) > 0) {
+    throw new PollError("conflict", "max_choices cannot be changed after votes exist");
+  }
+  const nextMax = max_choices ?? current.max_choices;
+  const nextCount = options ? options.length : current.options.length;
+  if (nextMax > nextCount) throw new PollError("invalid", "max_choices cannot exceed the number of options");
   if (options) {
     const { error } = await db().rpc("replace_poll_options", { p_poll_id: pollId, p_options: options });
     if (error) throw dbError(error);
   }
   const patch: Record<string, unknown> = {};
   if (title !== undefined) patch.title = title;
+  if (max_choices !== undefined) patch.max_choices = max_choices;
   if (description !== undefined) patch.description = description || null;
   if (Object.keys(patch).length) {
     const { error } = await db().from("polls").update(patch).eq("id", pollId);
@@ -124,17 +133,20 @@ export async function closePoll(id: string, ownerId: string): Promise<Poll> {
 
 export async function getResults(id: string, ownerId: string): Promise<PollResults> {
   const poll = await getPoll(id, ownerId);
-  const { data, error } = await db().rpc("option_vote_counts", { p_poll_id: poll.id });
-  if (error) throw dbError(error);
-  const counts = new Map<string, number>((data ?? []).map((r: any) => [r.option_id, Number(r.vote_count)]));
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const [counts, total] = await Promise.all([
+    db().rpc("option_vote_counts", { p_poll_id: poll.id }),
+    getVoteTotal(poll.id),
+  ]);
+  if (counts.error) throw dbError(counts.error);
+  const byOption = new Map<string, number>((counts.data ?? []).map((r: any) => [r.option_id, Number(r.vote_count)]));
   return {
     poll_id: poll.id,
     title: poll.title,
     status: poll.status,
-    total_votes: total,
+    max_choices: poll.max_choices,
+    total_votes: total, // number of voters; with multiple choice, option counts/percentages are per voter and can sum above 100%
     options: poll.options.map((o) => {
-      const votes = counts.get(o.id) ?? 0;
+      const votes = byOption.get(o.id) ?? 0;
       return { option_id: o.id, option_text: o.option_text, votes, percentage: total ? Math.round((votes / total) * 1000) / 10 : 0 };
     }),
   };
@@ -153,10 +165,10 @@ export async function listPolls(ownerId: string): Promise<(Poll & { total_votes:
 
 export type VoterInfo = { name: string; ip: string | null; userAgent: string | null; device: DeviceInfo };
 
-export async function castVote(slug: string, optionId: string, tokenHash: string, voter: VoterInfo): Promise<VoteOutcome> {
+export async function castVote(slug: string, optionIds: string[], tokenHash: string, voter: VoterInfo): Promise<VoteOutcome> {
   const { data, error } = await db().rpc("cast_vote", {
     p_slug: slug,
-    p_option_id: optionId,
+    p_option_ids: optionIds,
     p_token_hash: tokenHash,
     p_voter_name: voter.name,
     p_ip: voter.ip,
@@ -172,25 +184,36 @@ export async function castVote(slug: string, optionId: string, tokenHash: string
   return data as VoteOutcome;
 }
 
-/** The option this browser voted for on the poll, or null if it hasn't voted. */
-export async function getVotedOption(pollId: string, tokenHash: string): Promise<string | null> {
-  const { data, error } = await db().from("votes").select("option_id").eq("poll_id", pollId).eq("voter_token_hash", tokenHash).maybeSingle();
+/** The options this browser picked on the poll, or null if it hasn't voted. */
+export async function getVotedOptions(pollId: string, tokenHash: string): Promise<string[] | null> {
+  const { data, error } = await db().from("ballots").select("choices:vote_choices(option_id)").eq("poll_id", pollId).eq("voter_token_hash", tokenHash).maybeSingle();
   if (error) throw dbError(error);
-  return data?.option_id ?? null;
+  return data ? (data.choices as { option_id: string }[]).map((c) => c.option_id) : null;
 }
 
+/** Number of voters (ballots) on the poll. */
 export async function getVoteTotal(pollId: string): Promise<number> {
-  const { count, error } = await db().from("votes").select("id", { count: "exact", head: true }).eq("poll_id", pollId);
+  const { count, error } = await db().from("ballots").select("id", { count: "exact", head: true }).eq("poll_id", pollId);
   if (error) throw dbError(error);
   return count ?? 0;
 }
 
-export type VoteRecord = { id: string; voter_name: string | null; option_text: string; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
+export type VoteRecord = { id: string; voter_name: string | null; option_texts: string[]; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
 
 /** Per-voter audit rows for the poll owner's dashboard (newest first, capped at 500). */
 export async function listVotes(pollId: string, ownerId: string): Promise<VoteRecord[]> {
-  await getPoll(pollId, ownerId); // ownership check
-  const { data, error } = await db().from("votes").select("id, voter_name, ip_address, browser, os, device_type, created_at, option:poll_options(option_text)").eq("poll_id", pollId).order("created_at", { ascending: false }).limit(500);
+  const poll = await getPoll(pollId, ownerId); // ownership check
+  const order = new Map(poll.options.map((o) => [o.id, o.position]));
+  const { data, error } = await db().from("ballots").select("id, voter_name, ip_address, browser, os, device_type, created_at, choices:vote_choices(option:poll_options(id, option_text))").eq("poll_id", pollId).order("created_at", { ascending: false }).limit(500);
   if (error) throw dbError(error);
-  return (data ?? []).map((v: any) => ({ id: v.id, voter_name: v.voter_name, option_text: v.option?.option_text ?? "", ip_address: v.ip_address, browser: v.browser, os: v.os, device_type: v.device_type, created_at: v.created_at }));
+  return (data ?? []).map((v: any) => ({
+    id: v.id,
+    voter_name: v.voter_name,
+    option_texts: [...(v.choices ?? [])].map((c: any) => c.option).filter(Boolean).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map((o: any) => o.option_text),
+    ip_address: v.ip_address,
+    browser: v.browser,
+    os: v.os,
+    device_type: v.device_type,
+    created_at: v.created_at,
+  }));
 }

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { Lock, SearchX } from "lucide-react";
-import { getPublicPollBySlug, getVotedOption, getVoteTotal } from "@/lib/polls";
+import { getPublicPollBySlug, getVotedOptions, getVoteTotal } from "@/lib/polls";
 import { hashVoterToken, VOTER_COOKIE } from "@/lib/voter";
 import { VoteForm } from "@/components/VoteForm";
 import { Logo } from "@/components/Logo";
@@ -28,7 +28,7 @@ export default async function PublicPoll({ params }: { params: Promise<{ slug: s
     );
   } else {
     const token = (await cookies()).get(VOTER_COOKIE)?.value;
-    const votedOptionId = token ? await getVotedOption(poll.id, hashVoterToken(token, slug)) : null;
+    const votedOptionIds = token ? await getVotedOptions(poll.id, hashVoterToken(token, slug)) : null;
     const totalVotes = await getVoteTotal(poll.id);
     body = (
       <>
@@ -36,7 +36,7 @@ export default async function PublicPoll({ params }: { params: Promise<{ slug: s
         <h1 className="text-2xl font-semibold tracking-tight">{poll.title}</h1>
         {poll.description && <p className="mt-2 text-muted">{poll.description}</p>}
         <div className="mt-7">
-          <VoteForm slug={slug} options={poll.options} votedOptionId={votedOptionId} closed={poll.status === "closed"} totalVotes={totalVotes} />
+          <VoteForm slug={slug} options={poll.options} votedOptionIds={votedOptionIds ?? []} maxChoices={poll.max_choices} closed={poll.status === "closed"} totalVotes={totalVotes} />
         </div>
       </>
     );

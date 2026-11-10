@@ -9,17 +9,25 @@ export const optionsSchema = z
   .max(6, "A poll can have at most 6 options")
   .refine((o) => new Set(o.map((x) => x.toLowerCase())).size === o.length, "Options must be unique");
 
-export const createPollSchema = z.object({
-  title: titleSchema,
-  description: descriptionSchema.optional(),
-  options: optionsSchema,
-});
+export const maxChoicesSchema = z.number().int("max_choices must be a whole number").min(1, "max_choices must be at least 1").max(6, "max_choices can be at most 6");
+
+export const createPollSchema = z
+  .object({
+    title: titleSchema,
+    description: descriptionSchema.optional(),
+    options: optionsSchema,
+    max_choices: maxChoicesSchema.optional(),
+  })
+  .refine((p) => (p.max_choices ?? 1) <= p.options.length, { message: "max_choices cannot exceed the number of options", path: ["max_choices"] });
 
 export const updatePollSchema = z.object({
   title: titleSchema.optional(),
   description: descriptionSchema.optional(),
   options: optionsSchema.optional(),
+  max_choices: maxChoicesSchema.optional(),
 });
+
+export const voteOptionIdsSchema = z.array(z.string().uuid("Invalid option")).min(1, "Please choose at least one option").max(6, "Too many options selected");
 
 export const uuidSchema = z.string().uuid("Invalid poll id");
 

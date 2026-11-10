@@ -6,21 +6,24 @@ import { hashVoterToken, newVoterToken, VOTER_COOKIE } from "@/lib/voter";
 import { rateLimit } from "@/lib/ratelimit";
 import { errorResponse } from "@/lib/http";
 import { parseUserAgent } from "@/lib/useragent";
-import { voterNameSchema } from "@/lib/validation";
+import { voteOptionIdsSchema, voterNameSchema } from "@/lib/validation";
 
 const MESSAGES = {
   already_voted: "You've already voted on this poll.",
   closed: "This poll is closed.",
   not_found: "Poll not found.",
   invalid_option: "That option isn't part of this poll.",
+  invalid_selection: "You selected more options than this poll allows.",
 } as const;
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? req.headers.get("x-real-ip") ?? "unknown";
   if (!rateLimit(`vote:${ip}`, 20, 60_000)) return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
   try {
-    const { slug, optionId, name } = await req.json().catch(() => ({}));
-    if (typeof slug !== "string" || typeof optionId !== "string") return NextResponse.json({ error: "slug and optionId are required" }, { status: 400 });
+    const { slug, optionIds, name } = await req.json().catch(() => ({}));
+    if (typeof slug !== "string") return NextResponse.json({ error: "slug is required" }, { status: 400 });
+    const idsResult = voteOptionIdsSchema.safeParse(optionIds);
+    if (!idsResult.success) return NextResponse.json({ error: idsResult.error.issues[0].message }, { status: 400 });
     const nameResult = voterNameSchema.safeParse(name);
     if (!nameResult.success) return NextResponse.json({ error: nameResult.error.issues[0].message }, { status: 400 });
 
@@ -28,14 +31,14 @@ export async function POST(req: Request) {
     const jar = await cookies();
     const existing = jar.get(VOTER_COOKIE)?.value;
     const token = existing && /^[a-f0-9]{64}$/.test(existing) ? existing : newVoterToken();
-    const outcome = await castVote(slug, optionId, hashVoterToken(token, slug), {
+    const outcome = await castVote(slug, idsResult.data, hashVoterToken(token, slug), {
       name: nameResult.data,
       ip: isIP(ip) ? ip : null,
       userAgent: userAgent || null,
       device: parseUserAgent(userAgent),
     });
     if (outcome !== "ok") {
-      const status = outcome === "not_found" ? 404 : outcome === "invalid_option" ? 400 : 409;
+      const status = outcome === "not_found" ? 404 : outcome === "invalid_option" || outcome === "invalid_selection" ? 400 : 409;
       return NextResponse.json({ error: MESSAGES[outcome], outcome }, { status });
     }
     const poll = await getPublicPollBySlug(slug);

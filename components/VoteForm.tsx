@@ -6,27 +6,30 @@ import { MIN_VOLUME_TO_SHOW_TOTAL } from "@/lib/voting";
 type Props = {
   slug: string;
   options: { id: string; option_text: string }[];
-  /** Option this browser already voted for, if any. */
-  votedOptionId: string | null;
+  /** Options this browser already voted for (empty if it hasn't voted). */
+  votedOptionIds: string[];
+  /** How many options a voter may pick; above 1 the options render as checkboxes. */
+  maxChoices: number;
   closed: boolean;
   totalVotes: number;
 };
 
-export function VoteForm({ slug, options, votedOptionId, closed, totalVotes }: Props) {
-  const [selected, setSelected] = useState("");
+export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, totalVotes }: Props) {
+  const multi = maxChoices > 1;
+  const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState("");
-  const [chosen, setChosen] = useState<string | null>(votedOptionId);
+  const [chosen, setChosen] = useState<string[]>(votedOptionIds);
   const [total, setTotal] = useState(totalVotes);
   const [justVoted, setJustVoted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function vote() {
-    if (!selected) return setError("Please choose an option first.");
+    if (selected.length === 0) return setError(multi ? "Please choose at least one option." : "Please choose an option first.");
     if (!name.trim()) return setError("Please enter your name.");
     setBusy(true);
     setError("");
-    const res = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, optionId: selected, name }) });
+    const res = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, optionIds: selected, name }) });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (res.ok) {
@@ -39,19 +42,19 @@ export function VoteForm({ slug, options, votedOptionId, closed, totalVotes }: P
   }
 
   // Already voted, or the poll is closed: read-only list with the visitor's pick marked. No counts or percentages.
-  if (chosen || closed) {
+  if (chosen.length > 0 || closed) {
     return (
       <div className="space-y-3">
         {justVoted && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700"><CheckCircle2 size={18} />Thanks, your vote has been recorded.</p>}
-        {chosen && !justVoted && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand">This poll can only be voted once per user, and you've already voted.</p>}
+        {chosen.length > 0 && !justVoted && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand">This poll can only be voted once per user, and you've already voted.</p>}
         <ul className="space-y-3">
           {options.map((o) => {
-            const mine = o.id === chosen;
+            const mine = chosen.includes(o.id);
             return (
               <li key={o.id} className={`flex items-center gap-3 rounded-xl border p-4 ${mine ? "border-brand bg-brand-soft font-medium" : "border-line text-muted"}`}>
                 {mine ? <CheckCircle2 size={18} className="shrink-0 text-brand" /> : <span className="h-[18px] w-[18px] shrink-0 rounded-full border border-line" />}
                 <span className="text-[15px]">{o.option_text}</span>
-                {mine && <span className="ml-auto text-xs text-brand">Your vote</span>}
+                {mine && <span className="ml-auto text-xs text-brand">{multi ? "Your choice" : "Your vote"}</span>}
               </li>
             );
           })}
@@ -61,14 +64,22 @@ export function VoteForm({ slug, options, votedOptionId, closed, totalVotes }: P
     );
   }
 
+  const atLimit = multi && selected.length >= maxChoices;
+  const toggle = (id: string) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : multi ? (cur.length < maxChoices ? [...cur, id] : cur) : [id]));
+
   return (
     <div className="space-y-3">
-      {options.map((o) => (
-        <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${selected === o.id ? "border-brand bg-brand-soft" : "border-line hover:bg-surface"}`}>
-          <input type="radio" name="option" className="h-4 w-4 accent-[#4f46e5]" checked={selected === o.id} onChange={() => setSelected(o.id)} />
-          <span className="text-[15px]">{o.option_text}</span>
-        </label>
-      ))}
+      {multi && <p className="text-sm text-muted">Select up to {maxChoices} options ({selected.length} selected).</p>}
+      {options.map((o) => {
+        const on = selected.includes(o.id);
+        const disabled = multi && !on && atLimit;
+        return (
+          <label key={o.id} className={`flex items-center gap-3 rounded-xl border p-4 transition ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${on ? "border-brand bg-brand-soft" : "border-line hover:bg-surface"}`}>
+            <input type={multi ? "checkbox" : "radio"} name="option" className="h-4 w-4 accent-[#4f46e5]" checked={on} disabled={disabled} onChange={() => toggle(o.id)} />
+            <span className="text-[15px]">{o.option_text}</span>
+          </label>
+        );
+      })}
       <div className="pt-2">
         <label className="mb-1.5 block text-sm font-medium" htmlFor="voter-name">Your name</label>
         <input id="voter-name" className="input" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />

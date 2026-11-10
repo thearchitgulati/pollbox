@@ -47,7 +47,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                   {votes.map((v) => (
                     <tr key={v.id} className="border-t border-line">
                       <td className="px-3 py-2">{v.voter_name ?? <span className="text-muted">n/a</span>}</td>
-                      <td className="px-3 py-2">{v.option_text}</td>
+                      <td className="px-3 py-2">{v.option_texts.join(", ")}</td>
                       <td className="px-3 py-2 tabular-nums">{v.ip_address ?? "n/a"}</td>
                       <td className="px-3 py-2">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "n/a"}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-muted">{new Date(v.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
