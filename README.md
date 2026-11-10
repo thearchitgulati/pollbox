@@ -62,7 +62,7 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless). Two 
 - Voter token: random 256-bit value in an HTTP-only, SameSite=Lax (Secure in production) cookie; only a salted SHA-256 hash is stored.
 - Accounts: email + scrypt-hashed password; dashboard and `/api/polls*` require an HTTP-only session cookie (only its SHA-256 is stored). Polls are scoped to their owner.
 - API keys: stored as SHA-256 (lookup) plus AES-256-GCM ciphertext (so the dashboard can reveal it on demand; never in page HTML).
-- Votes record voter name, IP, user-agent and parsed browser/OS/device, visible only to the poll owner. The vote form tells voters this.
+- Votes record voter name, IP, user-agent and parsed browser/OS/device, visible only to the poll owner. The vote form does not display a notice about this.
 
 ## Known limitations
 

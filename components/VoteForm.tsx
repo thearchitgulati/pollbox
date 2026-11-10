@@ -71,7 +71,6 @@ export function VoteForm({ slug, options, votedOptionId, closed, totalVotes }: P
       <div className="pt-2">
         <label className="mb-1.5 block text-sm font-medium" htmlFor="voter-name">Your name</label>
         <input id="voter-name" className="input" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
-        <p className="mt-1.5 text-xs text-muted">Your name, IP address and device details are recorded with your vote and visible to the poll owner.</p>
       </div>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       <button className="btn-primary w-full !py-3" onClick={vote} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />}Submit vote</button>
