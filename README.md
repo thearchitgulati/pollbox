@@ -1,6 +1,6 @@
 # PollBox — Create. Share. Decide.
 
-Polls you create by talking to Claude. Claude calls PollBox's remote MCP server; PollBox stores the poll in Supabase and serves a public voting link. PollBox contains **no AI code and no AI API keys**.
+Polls you create by talking to an AI assistant (Anthropic Claude or OpenAI GPT). The assistant calls PollBox's remote MCP server; PollBox stores the poll in Supabase and serves a public voting link. PollBox contains **no AI code and no AI API keys**.
 
 **Live:** https://pollbox-archit-gulati-s-projects.vercel.app · **MCP:** https://pollbox-archit-gulati-s-projects.vercel.app/api/mcp · **Demo poll:** /p/when-should-we-hold-our-weekly-team-meet-36a0bc
 
@@ -40,6 +40,12 @@ MCP endpoint: `https://<your-domain>/api/mcp` (Streamable HTTP, stateless, `Auth
   { "mcpServers": { "pollbox": { "command": "npx", "args": ["-y", "mcp-remote", "https://<your-domain>/api/mcp", "--header", "Authorization:${AUTH}"], "env": { "AUTH": "Bearer <POLLBOX_MCP_TOKEN>" } } } }
   ```
 - **Compatibility limitation**: claude.ai's "custom connector" UI supports OAuth or no auth, not a static bearer header. This project does not implement OAuth, and I did not disable auth to work around it. Use Claude Code or Claude Desktop as above, or add an OAuth layer.
+
+- **OpenAI GPT (Responses API)**: add a remote MCP tool pointing at the endpoint, passing the token as `authorization`:
+  ```js
+  tools: [{ type: "mcp", server_label: "pollbox", server_url: "https://<your-domain>/api/mcp", authorization: "<POLLBOX_MCP_TOKEN>", require_approval: "never" }]
+  ```
+  *Not yet tested against OpenAI; the endpoint is standard Streamable HTTP MCP.* ChatGPT's own connector UI expects OAuth or no auth, so it has the same limitation as claude.ai below.
 
 ## Tools
 

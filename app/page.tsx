@@ -20,6 +20,7 @@ export default function Landing() {
         <p className="mb-4 text-sm font-medium text-brand">Create. Share. Decide.</p>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Turn questions into decisions.</h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-muted">Create polls with Claude. Share with anyone. See what people think.</p>
+        <p className="mx-auto mt-3 max-w-xl text-sm text-muted">Works with Anthropic Claude and OpenAI GPT through the open Model Context Protocol.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/dashboard/polls/new" className="btn-primary !px-6 !py-3">Create your first poll</Link>
           <a href="#how" className="btn-ghost !px-6 !py-3">See how it works</a>
@@ -52,9 +53,32 @@ export default function Landing() {
       </section>
 
       <section id="how" className="mx-auto max-w-3xl px-5 py-20">
-        <h2 className="text-2xl font-semibold tracking-tight">Claude is the brain. PollBox does the work.</h2>
-        <p className="mt-3 text-muted">PollBox exposes a remote MCP server. Connect it to Claude once, then create, publish, update, close and analyse polls just by asking. PollBox contains no AI of its own and needs no AI API keys. Claude calls tools, and PollBox stores the poll and serves the public link.</p>
+        <h2 className="text-2xl font-semibold tracking-tight">Your AI is the brain. PollBox does the work.</h2>
+        <p className="mt-3 text-muted">PollBox exposes a remote MCP server built on the open Model Context Protocol, so it works with both Anthropic Claude and OpenAI GPT models. Connect it once, then create, publish, update, close and analyse polls just by asking. PollBox contains no AI of its own and needs no AI API keys. Your assistant calls the tools; PollBox stores the poll and serves the public link.</p>
         <blockquote className="mt-6 rounded-xl border-l-4 border-brand bg-brand-soft p-4 text-sm">“Create a poll asking my team which day works best for our weekly meeting. Options: Monday, Tuesday, Wednesday, Thursday.”</blockquote>
+
+        <h3 className="mt-12 text-lg font-semibold tracking-tight">Connect your assistant</h3>
+        <p className="mt-2 text-sm text-muted">Endpoint: <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/api/mcp</code> (Streamable HTTP, bearer-token auth).</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="card p-5">
+            <p className="font-semibold">Anthropic Claude</p>
+            <p className="mt-1 text-sm text-muted">Claude Code or Claude Desktop</p>
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-surface p-3 text-xs leading-relaxed">{`claude mcp add --transport http pollbox \\
+  <your-url>/api/mcp \\
+  --header "Authorization: Bearer <token>"`}</pre>
+          </div>
+          <div className="card p-5">
+            <p className="font-semibold">OpenAI GPT</p>
+            <p className="mt-1 text-sm text-muted">Responses API remote MCP tool</p>
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-surface p-3 text-xs leading-relaxed">{`tools: [{
+  type: "mcp",
+  server_label: "pollbox",
+  server_url: "<your-url>/api/mcp",
+  authorization: "<token>"
+}]`}</pre>
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-muted">Chat apps that only offer a “custom connector” screen (claude.ai, ChatGPT) generally require OAuth or no authentication rather than a static token, which PollBox doesn’t support yet.</p>
       </section>
 
       <footer className="border-t border-line py-8 text-center text-sm text-muted">© PollBox</footer>
