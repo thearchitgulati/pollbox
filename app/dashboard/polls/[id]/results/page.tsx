@@ -6,6 +6,7 @@ import { getPoll, getResults, listVotes, publicUrl } from "@/lib/polls";
 import { PollError } from "@/lib/supabase";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ResultBars } from "@/components/ResultBars";
+import { LocalTime } from "@/components/LocalTime";
 import { CopyButton } from "@/components/CopyButton";
 import { PollActionButton } from "@/components/PollActions";
 
@@ -50,7 +51,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                       <td className="px-3 py-2">{v.option_texts.join(", ")}</td>
                       <td className="px-3 py-2 tabular-nums">{v.ip_address ?? "n/a"}</td>
                       <td className="px-3 py-2">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "n/a"}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-muted">{new Date(v.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-muted"><LocalTime iso={v.created_at} /></td>
                     </tr>
                   ))}
                 </tbody>
