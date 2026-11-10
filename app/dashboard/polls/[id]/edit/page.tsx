@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 import { getPoll, getResults } from "@/lib/polls";
 import { PollError } from "@/lib/supabase";
 import { PollForm } from "@/components/PollForm";
@@ -7,10 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default async function EditPoll({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const user = (await currentUser())!;
   let poll, votes;
   try {
-    poll = await getPoll(id);
-    votes = (await getResults(id)).total_votes;
+    poll = await getPoll(id, user.id);
+    votes = (await getResults(id, user.id)).total_votes;
   } catch (e) {
     if (e instanceof PollError && (e.code === "not_found" || e.code === "invalid")) notFound();
     throw e;

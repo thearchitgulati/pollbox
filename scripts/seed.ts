@@ -10,8 +10,8 @@ import { createPoll, publishPoll } from "../lib/polls";
     title,
     description: "Help us decide the most convenient day for our weekly team meeting.",
     options: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-  });
+  }, null); // no owner: claimed by the first account that signs up
   await db().from("polls").update({ is_demo: true }).eq("id", poll.id);
-  const published = await publishPoll(poll.id);
+  const published = await publishPoll(poll.id, null);
   console.log("Seeded demo poll:", published.id, `/p/${published.slug}`);
 })();

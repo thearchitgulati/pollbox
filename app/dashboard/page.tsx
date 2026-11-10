@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BarChart3, Pencil, Plus, Sparkles } from "lucide-react";
+import { currentUser } from "@/lib/auth";
 import { listPolls, publicUrl } from "@/lib/polls";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CopyButton } from "@/components/CopyButton";
@@ -8,7 +9,8 @@ import { PollActionButton } from "@/components/PollActions";
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const polls = await listPolls();
+  const user = (await currentUser())!;
+  const polls = await listPolls(user.id);
   return (
     <>
       <div className="mb-8 flex items-center justify-between">

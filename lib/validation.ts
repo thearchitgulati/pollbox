@@ -26,3 +26,12 @@ export const uuidSchema = z.string().uuid("Invalid poll id");
 export function firstIssue(err: z.ZodError): string {
   return err.issues.map((i) => i.message).join("; ");
 }
+
+export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address").max(254);
+export const credentialsSchema = z.object({ email: emailSchema, password: z.string().min(1).max(200) });
+export const signupSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(8, "Password must be at least 8 characters").max(200, "Password is too long"),
+});
+
+export const voterNameSchema = z.string().trim().min(1, "Please enter your name").max(80, "Name must be 80 characters or fewer");

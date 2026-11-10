@@ -1,4 +1,4 @@
-import { ACCESS_TTL_S, REFRESH_TTL_S, checkResource, clientIp, json, mcpResource, now, pkceMatches, preflight, sign, verify, type ClientToken } from "@/lib/oauth";
+import { ACCESS_TTL_S, REFRESH_TTL_S, checkResource, clientIp, json, mcpResource, now, pkceMatches, preflight, sign, userStillAllowed, verify, type ClientToken } from "@/lib/oauth";
 import { db } from "@/lib/supabase";
 import { rateLimit } from "@/lib/ratelimit";
 
@@ -6,16 +6,16 @@ export const OPTIONS = preflight;
 
 const err = (error: string, description: string, status = 400) => json({ error, error_description: description }, status, { pragma: "no-cache" });
 
-type CodeToken = { typ: "code"; jti: string; client_id: string; redirect_uri: string; code_challenge: string; scope: string; resource?: string; exp: number };
-type RefreshToken = { typ: "rt"; client_id: string; scope: string; exp: number };
+type CodeToken = { typ: "code"; uid: string; jti: string; client_id: string; redirect_uri: string; code_challenge: string; scope: string; resource?: string; exp: number };
+type RefreshToken = { typ: "rt"; uid: string; iat: number; client_id: string; scope: string; exp: number };
 
-function issue(client_id: string, scope: string) {
+function issue(uid: string, client_id: string, scope: string) {
   const t = now();
   return json({
-    access_token: sign({ typ: "at", client_id, scope, aud: mcpResource(), exp: t + ACCESS_TTL_S }),
+    access_token: sign({ typ: "at", uid, client_id, scope, aud: mcpResource(), iat: t, exp: t + ACCESS_TTL_S }),
     token_type: "Bearer",
     expires_in: ACCESS_TTL_S,
-    refresh_token: sign({ typ: "rt", client_id, scope, exp: t + REFRESH_TTL_S }),
+    refresh_token: sign({ typ: "rt", uid, client_id, scope, iat: t, exp: t + REFRESH_TTL_S }),
     scope,
   }, 200, { pragma: "no-cache" });
 }
@@ -44,13 +44,14 @@ export async function POST(req: Request) {
     const { error } = await db().from("oauth_used_codes").insert({ jti: code.jti, expires_at: new Date(code.exp * 1000).toISOString() });
     if (error) return error.code === "23505" ? err("invalid_grant", "Code already used") : err("server_error", "Could not record code use", 500);
     await db().from("oauth_used_codes").delete().lt("expires_at", new Date().toISOString());
-    return issue(code.client_id, code.scope);
+    return issue(code.uid, code.client_id, code.scope);
   }
 
   if (p.grant_type === "refresh_token") {
     const rt = verify<RefreshToken>(p.refresh_token ?? "", "rt");
     if (!rt || rt.client_id !== p.client_id) return err("invalid_grant", "Invalid or expired refresh token");
-    return issue(rt.client_id, rt.scope);
+    if (!rt.uid || !(await userStillAllowed(rt.uid, rt.iat))) return err("invalid_grant", "Access was revoked. Reconnect the connector.");
+    return issue(rt.uid, rt.client_id, rt.scope);
   }
 
   return err("unsupported_grant_type", "Use authorization_code or refresh_token");

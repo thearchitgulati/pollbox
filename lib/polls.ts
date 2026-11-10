@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { db, PollError } from "./supabase";
+import type { DeviceInfo } from "./useragent";
 import { createPollSchema, updatePollSchema, uuidSchema, firstIssue } from "./validation";
 
 export type PollStatus = "draft" | "published" | "closed";
@@ -11,6 +12,7 @@ export type Poll = {
   slug: string;
   status: PollStatus;
   is_demo: boolean;
+  owner_id: string | null;
   created_at: string;
   updated_at: string;
   published_at: string | null;
@@ -50,8 +52,11 @@ function normalize(row: any): Poll {
   return { ...row, options: [...(row.options ?? [])].sort((a: PollOption, b: PollOption) => a.position - b.position) };
 }
 
-export async function getPoll(id: string): Promise<Poll> {
-  const { data, error } = await db().from("polls").select(POLL_SELECT).eq("id", parseId(id)).maybeSingle();
+/** With `ownerId`, only returns the poll if that user owns it (others get not_found, never a hint it exists). */
+export async function getPoll(id: string, ownerId?: string): Promise<Poll> {
+  let q = db().from("polls").select(POLL_SELECT).eq("id", parseId(id));
+  if (ownerId) q = q.eq("owner_id", ownerId);
+  const { data, error } = await q.maybeSingle();
   if (error) throw dbError(error);
   if (!data) throw new PollError("not_found", `No poll found with id ${id}`);
   return normalize(data);
@@ -64,11 +69,11 @@ export async function getPublicPollBySlug(slug: string): Promise<Poll | null> {
   return data ? normalize(data) : null;
 }
 
-export async function createPoll(input: unknown): Promise<Poll> {
+export async function createPoll(input: unknown, ownerId: string | null): Promise<Poll> {
   const parsed = createPollSchema.safeParse(input);
   if (!parsed.success) throw new PollError("invalid", firstIssue(parsed.error));
   const { title, description, options } = parsed.data;
-  const { data, error } = await db().from("polls").insert({ title, description: description || null, slug: slugify(title) }).select("id").single();
+  const { data, error } = await db().from("polls").insert({ title, description: description || null, slug: slugify(title), owner_id: ownerId }).select("id").single();
   if (error) throw dbError(error);
   const { error: optErr } = await db().from("poll_options").insert(options.map((option_text, position) => ({ poll_id: data.id, option_text, position })));
   if (optErr) {
@@ -78,12 +83,12 @@ export async function createPoll(input: unknown): Promise<Poll> {
   return getPoll(data.id);
 }
 
-export async function updatePoll(id: string, input: unknown): Promise<Poll> {
+export async function updatePoll(id: string, input: unknown, ownerId: string): Promise<Poll> {
   const pollId = parseId(id);
   const parsed = updatePollSchema.safeParse(input);
   if (!parsed.success) throw new PollError("invalid", firstIssue(parsed.error));
   const { title, description, options } = parsed.data;
-  const current = await getPoll(pollId);
+  const current = await getPoll(pollId, ownerId);
   if (current.status === "closed") throw new PollError("conflict", "Closed polls cannot be edited");
   if (options) {
     const { error } = await db().rpc("replace_poll_options", { p_poll_id: pollId, p_options: options });
@@ -96,11 +101,11 @@ export async function updatePoll(id: string, input: unknown): Promise<Poll> {
     const { error } = await db().from("polls").update(patch).eq("id", pollId);
     if (error) throw dbError(error);
   }
-  return getPoll(pollId);
+  return getPoll(pollId, ownerId);
 }
 
-export async function publishPoll(id: string): Promise<Poll> {
-  const poll = await getPoll(id);
+export async function publishPoll(id: string, ownerId: string | null): Promise<Poll> {
+  const poll = await getPoll(id, ownerId ?? undefined);
   if (poll.status === "closed") throw new PollError("conflict", "Closed polls cannot be published again");
   if (poll.status === "published") return poll;
   const { error } = await db().from("polls").update({ status: "published", published_at: new Date().toISOString() }).eq("id", poll.id);
@@ -108,8 +113,8 @@ export async function publishPoll(id: string): Promise<Poll> {
   return getPoll(poll.id);
 }
 
-export async function closePoll(id: string): Promise<Poll> {
-  const poll = await getPoll(id);
+export async function closePoll(id: string, ownerId: string): Promise<Poll> {
+  const poll = await getPoll(id, ownerId);
   if (poll.status === "draft") throw new PollError("conflict", "Draft polls haven't been published; publish before closing");
   if (poll.status === "closed") return poll;
   const { error } = await db().from("polls").update({ status: "closed" }).eq("id", poll.id);
@@ -117,8 +122,8 @@ export async function closePoll(id: string): Promise<Poll> {
   return getPoll(poll.id);
 }
 
-export async function getResults(id: string): Promise<PollResults> {
-  const poll = await getPoll(id);
+export async function getResults(id: string, ownerId: string): Promise<PollResults> {
+  const poll = await getPoll(id, ownerId);
   const { data, error } = await db().rpc("option_vote_counts", { p_poll_id: poll.id });
   if (error) throw dbError(error);
   const counts = new Map<string, number>((data ?? []).map((r: any) => [r.option_id, Number(r.vote_count)]));
@@ -135,9 +140,9 @@ export async function getResults(id: string): Promise<PollResults> {
   };
 }
 
-export async function listPolls(): Promise<(Poll & { total_votes: number })[]> {
+export async function listPolls(ownerId: string): Promise<(Poll & { total_votes: number })[]> {
   const [polls, totals] = await Promise.all([
-    db().from("polls").select(POLL_SELECT).order("created_at", { ascending: false }),
+    db().from("polls").select(POLL_SELECT).eq("owner_id", ownerId).order("created_at", { ascending: false }),
     db().rpc("poll_vote_totals"),
   ]);
   if (polls.error) throw dbError(polls.error);
@@ -146,8 +151,20 @@ export async function listPolls(): Promise<(Poll & { total_votes: number })[]> {
   return (polls.data ?? []).map((p: any) => ({ ...normalize(p), total_votes: t.get(p.id) ?? 0 }));
 }
 
-export async function castVote(slug: string, optionId: string, tokenHash: string): Promise<VoteOutcome> {
-  const { data, error } = await db().rpc("cast_vote", { p_slug: slug, p_option_id: optionId, p_token_hash: tokenHash });
+export type VoterInfo = { name: string; ip: string | null; userAgent: string | null; device: DeviceInfo };
+
+export async function castVote(slug: string, optionId: string, tokenHash: string, voter: VoterInfo): Promise<VoteOutcome> {
+  const { data, error } = await db().rpc("cast_vote", {
+    p_slug: slug,
+    p_option_id: optionId,
+    p_token_hash: tokenHash,
+    p_voter_name: voter.name,
+    p_ip: voter.ip,
+    p_user_agent: voter.userAgent,
+    p_browser: voter.device.browser,
+    p_os: voter.device.os,
+    p_device_type: voter.device.device_type,
+  });
   if (error) {
     if (error.code === "22P02") return "invalid_option"; // malformed uuid
     throw dbError(error);
@@ -155,8 +172,25 @@ export async function castVote(slug: string, optionId: string, tokenHash: string
   return data as VoteOutcome;
 }
 
-export async function hasVoted(pollId: string, tokenHash: string): Promise<boolean> {
-  const { count, error } = await db().from("votes").select("id", { count: "exact", head: true }).eq("poll_id", pollId).eq("voter_token_hash", tokenHash);
+/** The option this browser voted for on the poll, or null if it hasn't voted. */
+export async function getVotedOption(pollId: string, tokenHash: string): Promise<string | null> {
+  const { data, error } = await db().from("votes").select("option_id").eq("poll_id", pollId).eq("voter_token_hash", tokenHash).maybeSingle();
   if (error) throw dbError(error);
-  return (count ?? 0) > 0;
+  return data?.option_id ?? null;
+}
+
+export async function getVoteTotal(pollId: string): Promise<number> {
+  const { count, error } = await db().from("votes").select("id", { count: "exact", head: true }).eq("poll_id", pollId);
+  if (error) throw dbError(error);
+  return count ?? 0;
+}
+
+export type VoteRecord = { id: string; voter_name: string | null; option_text: string; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
+
+/** Per-voter audit rows for the poll owner's dashboard (newest first, capped at 500). */
+export async function listVotes(pollId: string, ownerId: string): Promise<VoteRecord[]> {
+  await getPoll(pollId, ownerId); // ownership check
+  const { data, error } = await db().from("votes").select("id, voter_name, ip_address, browser, os, device_type, created_at, option:poll_options(option_text)").eq("poll_id", pollId).order("created_at", { ascending: false }).limit(500);
+  if (error) throw dbError(error);
+  return (data ?? []).map((v: any) => ({ id: v.id, voter_name: v.voter_name, option_text: v.option?.option_text ?? "", ip_address: v.ip_address, browser: v.browser, os: v.os, device_type: v.device_type, created_at: v.created_at }));
 }

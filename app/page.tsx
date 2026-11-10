@@ -58,14 +58,14 @@ export default function Landing() {
         <blockquote className="mt-6 rounded-xl border-l-4 border-brand bg-brand-soft p-4 text-sm">“Create a poll asking my team which day works best for our weekly meeting. Options: Monday, Tuesday, Wednesday, Thursday.”</blockquote>
 
         <h3 className="mt-12 text-lg font-semibold tracking-tight">Connect your assistant</h3>
-        <p className="mt-2 text-sm text-muted">Endpoint: <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/api/mcp</code> (Streamable HTTP; OAuth 2.1 or bearer token).</p>
+        <p className="mt-2 text-sm text-muted">Endpoint: <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/api/mcp</code> (Streamable HTTP; OAuth 2.1 or your personal API key).</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="card p-5">
             <p className="font-semibold">Anthropic Claude</p>
             <p className="mt-1 text-sm text-muted">Claude Code or Claude Desktop</p>
             <pre className="mt-3 overflow-x-auto rounded-lg bg-surface p-3 text-xs leading-relaxed">{`claude mcp add --transport http pollbox \\
   <your-url>/api/mcp \\
-  --header "Authorization: Bearer <token>"`}</pre>
+  --header "Authorization: Bearer <your key>"`}</pre>
           </div>
           <div className="card p-5">
             <p className="font-semibold">OpenAI GPT</p>
@@ -74,13 +74,13 @@ export default function Landing() {
   type: "mcp",
   server_label: "pollbox",
   server_url: "<your-url>/api/mcp",
-  authorization: "<token>"
+  authorization: "<your key>"
 }]`}</pre>
           </div>
         </div>
         <div className="card mt-4 p-5">
           <p className="font-semibold">claude.ai and ChatGPT connectors</p>
-          <p className="mt-1 text-sm text-muted">Add a custom connector and paste the endpoint URL, <code className="rounded bg-surface px-1.5 py-0.5 text-xs">&lt;your-url&gt;/api/mcp</code>. No token needed: PollBox supports OAuth, so you’ll be asked to approve once with your owner access key.</p>
+          <p className="mt-1 text-sm text-muted">Add a custom connector and paste the endpoint URL, <code className="rounded bg-surface px-1.5 py-0.5 text-xs">&lt;your-url&gt;/api/mcp</code>. No key needed: PollBox supports OAuth, so you’ll sign in to your PollBox account and choose which permissions to grant. Get your personal API key from Dashboard → Connect AI.</p>
         </div>
       </section>
 

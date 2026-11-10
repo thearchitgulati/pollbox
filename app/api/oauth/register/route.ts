@@ -1,3 +1,4 @@
+import { ALL_SCOPES } from "@/lib/scopes";
 import { clientIp, json, now, preflight, sign, validRedirectUri } from "@/lib/oauth";
 import { rateLimit } from "@/lib/ratelimit";
 
@@ -20,6 +21,6 @@ export async function POST(req: Request) {
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     token_endpoint_auth_method: "none",
-    scope: "polls",
+    scope: ALL_SCOPES.join(" "),
   }, 201);
 }

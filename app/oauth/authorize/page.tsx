@@ -1,7 +1,10 @@
+import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { isOwner } from "@/lib/auth";
+import { currentUser } from "@/lib/auth";
 import { parseAuthRequest } from "@/lib/oauth";
+import { normalizeScopes } from "@/lib/scopes";
 import { Logo } from "@/components/Logo";
+import { ScopePicker } from "@/components/ScopePicker";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +14,13 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const parsed = parseAuthRequest(get);
-  const owner = await isOwner();
+
+  const user = await currentUser();
+  if (!user && parsed.ok) {
+    const q = new URLSearchParams();
+    for (const f of FIELDS) { const v = get(f); if (v) q.set(f, v); }
+    redirect(`/login?next=${encodeURIComponent(`/oauth/authorize?${q}`)}`);
+  }
 
   return (
     <main className="grid min-h-screen place-items-center bg-surface px-4">
@@ -27,15 +36,10 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
             {FIELDS.map((f) => get(f) && <input key={f} type="hidden" name={f} value={get(f)} />)}
             <div>
               <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><ShieldCheck size={20} className="text-brand" />Connect {parsed.req.client_name}</h1>
-              <p className="mt-2 text-sm text-muted">This app is asking to manage your PollBox polls: create, edit, publish and close them, and read results. It will not be able to see your access key.</p>
+              <p className="mt-2 text-sm text-muted">Signed in as <b>{user?.email}</b>. This app will act on your PollBox polls. Choose what it may do.</p>
               <p className="mt-2 break-all text-xs text-muted">Returns to: {new URL(parsed.req.redirect_uri).origin}</p>
             </div>
-            {!owner && (
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">Owner access key</label>
-                <input type="password" name="secret" className="input" autoFocus required />
-              </div>
-            )}
+            <ScopePicker name="granted_scope" initial={normalizeScopes(parsed.req.scope)} />
             {get("login_error") && <p role="alert" className="text-sm text-rose-600">{get("login_error")}</p>}
             <div className="flex gap-3">
               <button name="decision" value="deny" formNoValidate className="btn-ghost flex-1">Deny</button>

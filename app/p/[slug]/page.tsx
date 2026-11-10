@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { Lock, SearchX } from "lucide-react";
-import { getPublicPollBySlug, getResults, hasVoted } from "@/lib/polls";
+import { getPublicPollBySlug, getVotedOption, getVoteTotal } from "@/lib/polls";
 import { hashVoterToken, VOTER_COOKIE } from "@/lib/voter";
 import { VoteForm } from "@/components/VoteForm";
 import { Logo } from "@/components/Logo";
@@ -28,18 +28,16 @@ export default async function PublicPoll({ params }: { params: Promise<{ slug: s
     );
   } else {
     const token = (await cookies()).get(VOTER_COOKIE)?.value;
-    const voted = token ? await hasVoted(poll.id, hashVoterToken(token, slug)) : false;
-    const showResults = voted || poll.status === "closed";
-    const results = showResults ? await getResults(poll.id) : null;
+    const votedOptionId = token ? await getVotedOption(poll.id, hashVoterToken(token, slug)) : null;
+    const totalVotes = await getVoteTotal(poll.id);
     body = (
       <>
         {poll.status === "closed" && <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700"><Lock size={12} />This poll is closed</p>}
         <h1 className="text-2xl font-semibold tracking-tight">{poll.title}</h1>
         {poll.description && <p className="mt-2 text-muted">{poll.description}</p>}
         <div className="mt-7">
-          <VoteForm slug={slug} options={poll.options} initialResults={results} />
+          <VoteForm slug={slug} options={poll.options} votedOptionId={votedOptionId} closed={poll.status === "closed"} totalVotes={totalVotes} />
         </div>
-        {voted && poll.status !== "closed" && <p className="mt-4 text-sm text-muted">You've already voted from this browser.</p>}
       </>
     );
   }
