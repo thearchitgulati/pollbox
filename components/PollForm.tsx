@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, X } from "lucide-react";
+import { api } from "@/lib/client";
 
 type Initial = { id: string; title: string; description: string; options: string[]; status: string; locked: boolean; maxChoices: number };
 
@@ -18,6 +19,7 @@ export function PollForm({ initial }: { initial?: Initial }) {
   const published = initial && initial.status !== "draft";
 
   async function submit(publish: boolean) {
+    if (busy) return; // Enter pressed again while a save is in flight
     setError("");
     const opts = options.map((o) => o.trim()).filter(Boolean);
     if (!title.trim()) return setError("Please enter a poll title.");
@@ -32,11 +34,10 @@ export function PollForm({ initial }: { initial?: Initial }) {
       body.max_choices = Math.min(maxChoices, opts.length);
     }
     const res = initial
-      ? await fetch(`/api/polls/${initial.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(publish && !published ? { ...body, action: "publish" } : body) })
-      : await fetch("/api/polls", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, publish }) });
-    const data = await res.json().catch(() => ({}));
+      ? await api(`/api/polls/${initial.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(publish && !published ? { ...body, action: "publish" } : body) })
+      : await api("/api/polls", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, publish }) });
     setBusy("");
-    if (!res.ok) return setError(data.error ?? "Something went wrong");
+    if (!res.ok) return setError(res.data.error ?? "Something went wrong");
     router.push("/dashboard");
     router.refresh();
   }

@@ -3,18 +3,10 @@ import { useState } from "react";
 import { Check, Copy, Eye, EyeOff, KeyRound, Loader2, RefreshCw } from "lucide-react";
 import { ScopePicker } from "./ScopePicker";
 import { ALL_SCOPES, FULL_SCOPE, GRANULAR_SCOPES } from "@/lib/scopes";
+import { api } from "@/lib/client";
+import { LocalTime } from "./LocalTime";
 
 type KeyInfo = { prefix: string; scopes: string[]; created_at: string; last_used_at: string | null };
-
-const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-
-function ago(iso: string) {
-  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
-}
 
 const scopeLabel = (id: string) => (id === FULL_SCOPE ? "Full access" : GRANULAR_SCOPES.find((s) => s.id === id)?.label ?? id);
 
@@ -31,10 +23,9 @@ export function KeyCard({ initial }: { initial: KeyInfo | null }) {
   async function fetchKey(): Promise<string | null> {
     setBusy("reveal");
     setError("");
-    const res = await fetch("/api/keys/reveal", { cache: "no-store" });
-    const data = await res.json().catch(() => ({}));
+    const { ok, data } = await api("/api/keys/reveal", { cache: "no-store" });
     setBusy("");
-    if (!res.ok) {
+    if (!ok) {
       setError(data.error ?? "Could not load the key");
       return null;
     }
@@ -70,10 +61,9 @@ export function KeyCard({ initial }: { initial: KeyInfo | null }) {
     if (info && !window.confirm("Regenerate your key? The current key and any connected AI apps (OAuth) stop working immediately.")) return;
     setBusy("gen");
     setError("");
-    const res = await fetch("/api/keys", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scopes }) });
-    const data = await res.json().catch(() => ({}));
+    const { ok, data } = await api("/api/keys", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scopes }) });
     setBusy("");
-    if (!res.ok) return setError(data.error ?? "Could not generate a key");
+    if (!ok) return setError(data.error ?? "Could not generate a key");
     setInfo(data.key);
     setFull(null);
     setVisible(false);
@@ -98,8 +88,8 @@ export function KeyCard({ initial }: { initial: KeyInfo | null }) {
             </button>
           </div>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted">Last used</dt><dd className="font-medium">{info.last_used_at ? `${ago(info.last_used_at)} · ${fmt(info.last_used_at)}` : "Never"}</dd></div>
-            <div><dt className="text-muted">Created</dt><dd className="font-medium">{fmt(info.created_at)}</dd></div>
+            <div><dt className="text-muted">Last used</dt><dd className="font-medium">{info.last_used_at ? <LocalTime iso={info.last_used_at} variant="relative" /> : "Never"}</dd></div>
+            <div><dt className="text-muted">Created</dt><dd className="font-medium"><LocalTime iso={info.created_at} variant="full" /></dd></div>
             <div className="sm:col-span-2"><dt className="text-muted">Permissions</dt>
               <dd className="mt-1 flex flex-wrap gap-1.5">{info.scopes.filter((s) => ALL_SCOPES.includes(s)).map((s) => <span key={s} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand">{scopeLabel(s)}</span>)}</dd>
             </div>

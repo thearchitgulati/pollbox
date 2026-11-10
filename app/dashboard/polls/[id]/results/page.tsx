@@ -30,8 +30,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
       <Link href="/dashboard" className="mb-5 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} />All polls</Link>
       <div className="card space-y-6 p-7">
         <div>
-          <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl font-semibold tracking-tight">{poll.title}</h1><StatusBadge status={poll.status} /></div>
-          {poll.description && <p className="mt-1 text-sm text-muted">{poll.description}</p>}
+          <div className="flex flex-wrap items-center gap-2"><h1 className="min-w-0 break-words text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{poll.title}</h1><StatusBadge status={poll.status} /></div>
+          {poll.description && <p className="mt-1 whitespace-pre-line break-words text-sm text-muted [overflow-wrap:anywhere]">{poll.description}</p>}
         </div>
         <div className="rounded-xl bg-surface p-4">
           <p className="text-3xl font-semibold tabular-nums">{results.total_votes}</p>

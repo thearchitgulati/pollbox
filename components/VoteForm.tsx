@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { MIN_VOLUME_TO_SHOW_TOTAL } from "@/lib/voting";
+import { api } from "@/lib/client";
 
 type Props = {
   slug: string;
@@ -29,10 +30,9 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
     if (!name.trim()) return setError("Please enter your name.");
     setBusy(true);
     setError("");
-    const res = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, optionIds: selected, name }) });
-    const data = await res.json().catch(() => ({}));
+    const { ok, data } = await api("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, optionIds: selected, name }) });
     setBusy(false);
-    if (res.ok) {
+    if (ok) {
       setChosen(selected);
       setTotal(data.total_votes);
       setJustVoted(true);
