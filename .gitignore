@@ -7,3 +7,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 !.env.example
+
+# Local one-off scripts and generated credentials (never commit)
+/local/
