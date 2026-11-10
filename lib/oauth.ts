@@ -6,7 +6,7 @@ import { touchLastUsed, type AiAuth } from "./apikeys";
 
 export const ACCESS_TTL_S = 60 * 60;
 export const REFRESH_TTL_S = 60 * 60 * 24 * 30;
-export const CODE_TTL_S = 60 * 60 * 4;
+export const CODE_TTL_S = 60 * 60 * 24 * 4;
 
 export const issuer = () => appUrl();
 export const mcpResource = () => `${appUrl()}/api/mcp`;
