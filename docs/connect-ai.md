@@ -47,7 +47,7 @@ tools: [{ type: "mcp", server_label: "pollbox", server_url: "https://<your-domai
 
 ## What has been tested
 
-The ChatGPT connector has been tested end to end (connect, create, publish, results, close). The claude.ai connector and the Responses API have not yet been verified.
+The claude.ai and ChatGPT connectors have been tested end to end. The Responses API has not yet been verified.
 
 ## Permissions
 

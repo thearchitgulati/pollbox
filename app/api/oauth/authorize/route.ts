@@ -12,15 +12,16 @@ export async function POST(req: Request) {
   const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : undefined);
   const parsed = parseAuthRequest(get);
   const self = new URL(req.url).origin;
-  if (!parsed.ok) return NextResponse.redirect(`${self}/oauth/authorize?error_text=${encodeURIComponent(parsed.error)}`, 303);
-  const r = parsed.req;
-
-  const back = (err: string) => {
+  const back = (err?: "session" | "scope") => {
     const q = new URLSearchParams();
     for (const f of FIELDS) { const v = get(f); if (v) q.set(f, v); }
-    q.set("login_error", err);
+    if (err) q.set("login_error", err);
     return NextResponse.redirect(`${self}/oauth/authorize?${q}`, 303);
   };
+  // The consent page re-validates the same fields and words the error itself.
+  if (!parsed.ok) return back();
+  const r = parsed.req;
+
   const redirectToClient = (params: Record<string, string>) => {
     const u = new URL(r.redirect_uri);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
@@ -31,9 +32,9 @@ export async function POST(req: Request) {
   if (get("decision") === "deny") return redirectToClient({ error: "access_denied" });
 
   const user = await currentUser();
-  if (!user) return back("Your session expired. Sign in again.");
+  if (!user) return back("session");
   const scope = normalizeScopes(get("granted_scope")).join(" ");
-  if (!scope) return back("Choose at least one permission to grant.");
+  if (!scope) return back("scope");
 
   const code = sign({ typ: "code", uid: user.id, jti: randomUUID(), client_id: r.client_id, redirect_uri: r.redirect_uri, code_challenge: r.code_challenge, scope, resource: r.resource, exp: now() + CODE_TTL_S });
   return redirectToClient({ code });
