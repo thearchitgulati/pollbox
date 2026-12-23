@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { parseAuthRequest } from "@/lib/oauth";
 import { normalizeScopes } from "@/lib/scopes";
 import { Logo } from "@/components/Logo";
+import { Credit } from "@/components/Credit";
 import { ScopePicker } from "@/components/ScopePicker";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-surface px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8">
       <div className="card w-full max-w-md space-y-5 p-7">
         <Logo />
         {!parsed.ok ? (
@@ -51,6 +52,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
           </form>
         )}
       </div>
+      <Credit />
     </main>
   );
 }

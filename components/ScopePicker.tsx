@@ -19,11 +19,11 @@ export function ScopePicker({ name, initial, onChange }: { name?: string; initia
     <fieldset className="space-y-2 text-sm">
       {name && <input type="hidden" name={name} value={scopes.join(" ")} />}
       <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${full ? "border-brand bg-brand-soft" : "border-line"}`}>
-        <input type="radio" className="mt-1 accent-[#4f46e5]" checked={full} onChange={() => update(true, picked)} />
+        <input type="radio" className="mt-1" checked={full} onChange={() => update(true, picked)} />
         <span><span className="font-medium">Full access</span><span className="block text-xs text-muted">Every feature, including ones added later (<code>{FULL_SCOPE}</code>)</span></span>
       </label>
       <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${!full ? "border-brand bg-brand-soft" : "border-line"}`}>
-        <input type="radio" className="mt-1 accent-[#4f46e5]" checked={!full} onChange={() => update(false, picked)} />
+        <input type="radio" className="mt-1" checked={!full} onChange={() => update(false, picked)} />
         <span className="flex-1">
           <span className="font-medium">Choose permissions</span>
           {!full && (
@@ -32,7 +32,7 @@ export function ScopePicker({ name, initial, onChange }: { name?: string; initia
                 <span key={s.id} className="flex items-start gap-2">
                   <input
                     type="checkbox"
-                    className="mt-0.5 accent-[#4f46e5]"
+                    className="mt-0.5"
                     checked={picked.includes(s.id)}
                     onChange={(e) => update(false, e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id))}
                   />

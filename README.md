@@ -1,10 +1,16 @@
-# PollBox: Create. Share. Decide.
+<p><img src="public/brand/logo.svg" alt="PollBox" width="250"></p>
+
+# Ask in chat. Decide together.
+
+Built by [Archit Gulati](https://www.thearchitgulati.com).
 
 Polls you can create from a dashboard **or by chatting with your AI assistant**. PollBox is a remote [MCP](https://modelcontextprotocol.io) server: Claude, ChatGPT or any MCP client calls its tools, PollBox stores the poll and serves a public voting link.
 
 PollBox contains **no AI code and needs no AI API keys**. Your assistant does the thinking; PollBox does the storing and counting.
 
 **Try it:** https://pollbox-plum.vercel.app · **MCP endpoint:** `https://pollbox-plum.vercel.app/api/mcp`
+
+![PollBox home page](docs/images/home.jpg)
 
 | Voting page | Results |
 |---|---|
@@ -62,6 +68,7 @@ Then run the database migrations, fill in `.env.local` and start the app with `n
 | [Connect your AI](docs/connect-ai.md) | Client setup, permissions and the MCP tools |
 | [Architecture](docs/architecture.md) | Code layout, data model, authentication |
 | [Security and limitations](docs/security.md) | What is protected, what is stored, what isn't covered |
+| [Brand](docs/brand.md) | Logo, colour, type and voice |
 
 ## Stack
 
@@ -84,3 +91,7 @@ There is no automated test suite yet. Use your own Supabase project for developm
 ## License
 
 [MIT](LICENSE)
+
+---
+
+© 2026 [Archit Gulati](https://www.thearchitgulati.com)

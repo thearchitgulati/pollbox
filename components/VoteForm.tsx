@@ -75,7 +75,7 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
         const disabled = multi && !on && atLimit;
         return (
           <label key={o.id} className={`flex items-center gap-3 rounded-xl border p-4 transition ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${on ? "border-brand bg-brand-soft" : "border-line hover:bg-surface"}`}>
-            <input type={multi ? "checkbox" : "radio"} name="option" className="h-4 w-4 accent-[#4f46e5]" checked={on} disabled={disabled} onChange={() => toggle(o.id)} />
+            <input type={multi ? "checkbox" : "radio"} name="option" className="h-4 w-4" checked={on} disabled={disabled} onChange={() => toggle(o.id)} />
             <span className="text-[15px]">{o.option_text}</span>
           </label>
         );

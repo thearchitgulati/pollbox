@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { KeyRound, LayoutList, Plus } from "lucide-react";
 import { currentUser } from "@/lib/auth";
 import { Logo } from "@/components/Logo";
+import { Credit } from "@/components/Credit";
 import { LogoutButton } from "@/components/LogoutButton";
 import { MobileNav } from "@/components/MobileNav";
 
@@ -21,9 +22,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Link href="/dashboard/polls/new" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><Plus size={16} />New poll</Link>
           <Link href="/dashboard/connect" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><KeyRound size={16} />Connect AI</Link>
         </nav>
-        <div className="mt-auto space-y-2"><p className="max-w-full truncate text-xs text-muted" title={user.email}>{user.email}</p><LogoutButton /></div>
+        <div className="mt-auto space-y-2"><p className="max-w-full truncate text-xs text-muted" title={user.email}>{user.email}</p><LogoutButton /><Credit className="border-t border-line pt-3" /></div>
       </aside>
-      <main className="mx-auto w-full max-w-4xl flex-1 p-5 md:p-10">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 p-5 md:p-10">
+        {children}
+        <Credit className="mt-10 text-center md:hidden" />
+      </main>
     </div>
   );
 }

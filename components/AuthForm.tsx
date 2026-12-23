@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { Credit } from "@/components/Credit";
 
 /** Shared sign-in / sign-up form. `next` is a same-site path to return to afterwards (e.g. the OAuth consent page). */
 export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
@@ -31,7 +32,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-surface px-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-7">
         <Logo />
         <h1 className="pt-2 text-xl font-semibold tracking-tight">{signup ? "Create your account" : "Sign in"}</h1>
@@ -44,6 +45,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           {signup ? <>Already have an account? <Link className="text-brand" href={`/login${nextQs}`}>Sign in</Link></> : <>New here? <Link className="text-brand" href={`/signup${nextQs}`}>Create an account</Link></>}
         </p>
       </form>
+      <Credit />
     </main>
   );
 }

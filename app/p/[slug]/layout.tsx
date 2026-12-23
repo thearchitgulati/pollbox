@@ -1,3 +1,4 @@
+import { Credit } from "@/components/Credit";
 import { Logo } from "@/components/Logo";
 
 export default function PublicPollLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function PublicPollLayout({ children }: { children: React.ReactNo
       <div className="mx-auto max-w-xl">
         <div className="card p-6 sm:p-9">{children}</div>
         <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">Made with <Logo /></p>
+        <Credit className="mt-3 text-center" />
       </div>
     </main>
   );
