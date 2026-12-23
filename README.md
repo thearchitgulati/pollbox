@@ -90,8 +90,10 @@ There is no automated test suite yet. Use your own Supabase project for developm
 
 ## License
 
-[MIT](LICENSE)
+MIT, see [LICENSE](LICENSE). The MCP server uses the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) (MIT License).
 
 ---
 
-© 2026 [Archit Gulati](https://www.thearchitgulati.com)
+© 2026 [Archit Gulati](https://www.thearchitgulati.com). Released under the [MIT License](LICENSE).
+
+PollBox is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI or any other AI provider. Claude is a trademark of Anthropic, and ChatGPT is a trademark of OpenAI.
