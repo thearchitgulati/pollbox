@@ -36,7 +36,7 @@ PollBox contains **no AI code and needs no AI API keys**. Your assistant does th
    claude mcp add --transport http pollbox https://pollbox-plum.vercel.app/api/mcp --header "Authorization: Bearer <your-key>"
    ```
 
-   For claude.ai, ChatGPT and other clients, see [Connect your AI](docs/connect-ai.md).
+   For claude.ai, ChatGPT and other clients, see [Connect your AI](docs/connect-ai.md), with pictures.
 3. Ask: *"Create a poll for my team about lunch: pizza, sushi or tacos, and publish it."*
 4. Share the link it returns.
 

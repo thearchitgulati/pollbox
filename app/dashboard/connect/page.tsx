@@ -18,7 +18,7 @@ export default async function ConnectPage() {
         <div className="card space-y-3 p-6">
           <h2 className="font-semibold">MCP endpoint</h2>
           <div className="flex items-center gap-2"><code className="min-w-0 flex-1 break-all rounded-lg bg-surface px-3 py-2 text-sm">{mcp}</code><CopyButton text={mcp} label="Copy" /></div>
-          <p className="text-sm text-muted"><b>claude.ai / ChatGPT:</b> add a custom connector with this URL. You'll sign in here and choose permissions. <b>Claude Code / API:</b> use the key below as a bearer token.</p>
+          <p className="text-sm text-muted"><b>claude.ai / ChatGPT:</b> add a custom connector with this URL. You'll sign in here and choose permissions. <b>Claude Code / API:</b> use the key below as a bearer token. <a href="/connect" className="font-semibold text-brand underline underline-offset-4">Step-by-step guide with pictures</a>.</p>
         </div>
         <KeyCard initial={key ? { prefix: key.prefix, scopes: key.scopes, created_at: key.created_at, last_used_at: key.last_used_at } : null} />
         <pre className="overflow-x-auto rounded-xl bg-ink p-4 text-xs text-white">{`claude mcp add --transport http pollbox ${mcp} \\

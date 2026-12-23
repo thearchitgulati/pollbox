@@ -11,7 +11,8 @@
 | `public/brand/logo.svg` | Lockup on light backgrounds |
 | `public/brand/logo-on-dark.svg` | Lockup on dark backgrounds |
 | `public/brand/mark.svg` | Mark alone |
-| `public/brand/icon-512.png` | Connector and app icon |
+| `public/brand/icon-512.png` | App icon |
+| `public/brand/icon-256.png` | ChatGPT connector upload (under 10 KB) |
 
 Keep clear space of a quarter of the mark's width around it. Don't stretch, rotate, outline or recolour it. Use the mark alone below 100 px wide.
 

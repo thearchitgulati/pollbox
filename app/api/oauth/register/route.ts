@@ -6,7 +6,7 @@ export const OPTIONS = preflight;
 
 /** RFC 7591 dynamic client registration. Stateless: the client_id is a signed token embedding the redirect URIs. */
 export async function POST(req: Request) {
-  if (!rateLimit(`register:${clientIp(req)}`, 20, 60_000)) return json({ error: "temporarily_unavailable", error_description: "Too many registrations" }, 429);
+  if (!rateLimit(`register:${clientIp(req)}`, 300, 60_000)) return json({ error: "temporarily_unavailable", error_description: "Too many registrations" }, 429);
   const body = await req.json().catch(() => null);
   const uris = body?.redirect_uris;
   if (!Array.isArray(uris) || uris.length === 0 || uris.length > 10) return json({ error: "invalid_redirect_uri", error_description: "redirect_uris must be a non-empty array" }, 400);

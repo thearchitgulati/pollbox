@@ -15,7 +15,7 @@ const chips = ["Team lunch", "Offsite dates", "Sprint retro format", "Roadmap pr
 const faqs = [
   { q: "Do people need an account to vote?", a: "No. They open the link, pick, type their name and submit. Only the person creating polls signs in." },
   { q: "Does PollBox use its own AI?", a: "No. Your assistant writes the poll and reads the results. PollBox stores it, serves the link and counts. It needs no AI API keys." },
-  { q: "Which assistants work?", a: "Any MCP client. The claude.ai and ChatGPT connectors have been tested, and Claude Code connects with a personal key." },
+  { q: "Which assistants work?", a: "Any app that can add a remote MCP server: Claude, ChatGPT, Gemini, Perplexity and more. See the connect guide for each. Claude and ChatGPT are the ones we have tested." },
   { q: "What is recorded when someone votes?", a: "Their name, IP address, browser, operating system and device type. The poll owner can see and export these." },
   { q: "Can someone vote twice?", a: "One vote per browser. Clearing cookies or switching browser allows another, so don't use PollBox for elections." },
 ];
@@ -56,7 +56,7 @@ export default function Landing() {
           <a href="#features" className="rounded-lg px-3 py-1.5 text-muted hover:text-ink">Features</a>
           <a href="#faq" className="rounded-lg px-3 py-1.5 text-muted hover:text-ink">FAQ</a>
           <a href={REPO_URL} className="rounded-lg px-3 py-1.5 text-muted hover:text-ink">GitHub</a>
-          <a href="#connect" className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-lime">Connect your AI<ArrowRight size={14} /></a>
+          <Link href="/connect" className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-lime">Connect your AI<ArrowRight size={14} /></Link>
         </nav>
         <div className="flex gap-2">
           <Link href="/login" className="btn-primary !py-2">Log in</Link>
@@ -70,7 +70,7 @@ export default function Landing() {
           <SideList items={answers} active={4} side="right" />
           <div className="mx-auto mb-6 w-fit animate-float"><Mark size={72} className="drop-shadow-xl" /></div>
           <h1 className="mx-auto max-w-3xl text-[2.6rem] font-bold leading-[0.98] tracking-[-0.04em] [word-spacing:0.08em] sm:text-7xl">Ask in chat.<br />Decide together.</h1>
-          <p className="mx-auto mt-6 max-w-md text-lg text-muted">Tell Claude or ChatGPT what you want to ask. PollBox turns it into a link anyone can vote on.</p>
+          <p className="mx-auto mt-6 max-w-md text-lg text-muted">Tell Claude, ChatGPT or your favourite assistant what you want to ask. PollBox turns it into a link anyone can vote on.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/signup" className="btn-lime">Create a free poll</Link>
             <a href="#connect" className="btn-ghost !py-3">Connect your AI</a>
@@ -145,6 +145,7 @@ export default function Landing() {
 
         <section id="connect" className="scroll-mt-8 px-5 py-20">
           <Heading title="Connect your assistant" sub="One address. Sign in once and choose the permissions." />
+          <p className="-mt-6 mb-8 text-center text-sm"><Link href="/connect" className="font-semibold text-brand underline underline-offset-4">See the step-by-step guide with pictures</Link></p>
           <div className="mx-auto max-w-4xl">
             <div className="card flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap">
               <code className="min-w-0 flex-1 break-all rounded-xl bg-surface px-4 py-3 text-sm">{mcp}</code>
@@ -217,7 +218,8 @@ export default function Landing() {
         <div className="mt-14 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <nav aria-label="Footer" className="flex flex-wrap gap-5 text-xs font-medium text-muted">
             <a href={REPO_URL} className="hover:text-ink">GitHub</a>
-            <a href={`${REPO_URL}/blob/main/docs/connect-ai.md`} className="hover:text-ink">Docs</a>
+            <Link href="/connect" className="hover:text-ink">Connect guide</Link>
+            <a href={`${REPO_URL}/tree/main/docs`} className="hover:text-ink">Docs</a>
             <a href={`${REPO_URL}/blob/main/docs/security.md`} className="hover:text-ink">Privacy and security</a>
             <a href={PORTFOLIO_URL} target="_blank" rel="noopener" className="hover:text-ink">Portfolio</a>
           </nav>

@@ -45,11 +45,8 @@ function buildServer({ userId, scopes }: AiAuth) {
     title: "PollBox",
     version: "0.3.0",
     websiteUrl: appUrl(),
-    // Branding for clients that show connector icons.
-    icons: [
-      { src: `${appUrl()}/brand/icon-512.png`, mimeType: "image/png", sizes: ["512x512"] },
-      { src: `${appUrl()}/brand/mark.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
-    ],
+    // No `icons` here on purpose: claude.ai ignores them and has open reports of failing to connect when they
+    // are sent (anthropics/claude-ai-mcp#474). ChatGPT takes an icon upload instead. See docs/connect-ai.md.
   });
   const can = (scope: string) => hasScope(scopes, scope);
 
@@ -113,11 +110,30 @@ function unauthorized() {
   });
 }
 
+// Bearer-token API with no cookies, so any origin may call it (needed by browser-based MCP clients).
+const CORS_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+  "access-control-allow-headers": "authorization, content-type, accept, mcp-protocol-version, mcp-session-id, last-event-id",
+  "access-control-expose-headers": "www-authenticate, mcp-session-id",
+};
+
+function withCors(res: Response): Response {
+  for (const [k, v] of Object.entries(CORS_HEADERS)) res.headers.set(k, v);
+  return res;
+}
+
+export const OPTIONS = () => new Response(null, { status: 204, headers: CORS_HEADERS });
+
 async function handle(req: Request): Promise<Response> {
   // Accepts a per-user API key (`pb_…`, Claude Code / API clients) or an OAuth access token (claude.ai, ChatGPT).
   const m = /^Bearer (.+)$/.exec(req.headers.get("authorization") ?? "");
   const auth = m ? (await authenticateKey(m[1])) ?? (await authenticateAccessToken(m[1])) : null;
   if (!auth) return unauthorized();
+
+  // Stateless server: there is no event stream to open and no session to delete. Say so, as the spec allows,
+  // rather than holding a serverless function open.
+  if (req.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST, OPTIONS" } });
 
   // Stateless: a fresh server + transport per request, JSON responses (no SSE needed on serverless).
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -125,4 +141,6 @@ async function handle(req: Request): Promise<Response> {
   return transport.handleRequest(req);
 }
 
-export { handle as GET, handle as POST, handle as DELETE };
+const route = async (req: Request) => withCors(await handle(req));
+
+export { route as GET, route as POST, route as DELETE };

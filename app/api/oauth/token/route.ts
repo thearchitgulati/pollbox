@@ -21,7 +21,7 @@ function issue(uid: string, client_id: string, scope: string) {
 }
 
 export async function POST(req: Request) {
-  if (!rateLimit(`token:${clientIp(req)}`, 60, 60_000)) return err("temporarily_unavailable", "Too many requests", 429);
+  if (!rateLimit(`token:${clientIp(req)}`, 600, 60_000)) return err("temporarily_unavailable", "Too many requests", 429);
   const ct = req.headers.get("content-type") ?? "";
   let p: Record<string, string> = {};
   try {

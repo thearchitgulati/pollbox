@@ -59,6 +59,22 @@ export function validRedirectUri(u: unknown): u is string {
   return true;
 }
 
+const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"];
+
+/** Exact match, except that a loopback redirect may use any port (RFC 8252 §7.3): desktop apps pick one at run time. */
+export function redirectAllowed(registered: string[], uri: string): boolean {
+  if (registered.includes(uri)) return true;
+  if (!validRedirectUri(uri)) return false;
+  const portless = (u: string) => {
+    const url = new URL(u);
+    if (url.protocol !== "http:" || !LOOPBACK.includes(url.hostname)) return null;
+    url.port = "";
+    return url.toString();
+  };
+  const wanted = portless(uri);
+  return wanted !== null && registered.some((r) => portless(r) === wanted);
+}
+
 export type AuthRequest = {
   client_id: string;
   client_name: string;
@@ -81,7 +97,7 @@ export function parseAuthRequest(get: (k: string) => string | undefined): { ok: 
   const client = verify<ClientToken>(client_id, "client");
   if (!client) return { ok: false, error: "Unknown client. Re-add the connector so it registers again." };
   const redirect_uri = get("redirect_uri") ?? "";
-  if (!client.redirect_uris.includes(redirect_uri)) return { ok: false, error: "redirect_uri doesn't match the client's registration." };
+  if (!redirectAllowed(client.redirect_uris, redirect_uri)) return { ok: false, error: "redirect_uri doesn't match the client's registration." };
   const code_challenge = get("code_challenge") ?? "";
   if (get("code_challenge_method") !== "S256" || !/^[A-Za-z0-9_-]{43}$/.test(code_challenge)) return { ok: false, error: "PKCE with code_challenge_method=S256 is required." };
   const resource = get("resource") || undefined;

@@ -9,11 +9,48 @@ Create a PollBox account first. There are two ways to authenticate:
 | OAuth 2.1 | claude.ai and ChatGPT connectors | Paste the endpoint URL, sign in, choose permissions |
 | API key | Claude Code, Claude Desktop, API clients | Generate it in **Dashboard → Connect AI** and send it as a bearer token |
 
-## claude.ai and ChatGPT
+A version of this guide with the address filled in is on the website: [pollbox-plum.vercel.app/connect](https://pollbox-plum.vercel.app/connect).
 
-In the app's connector settings, add a custom connector with the endpoint URL and leave the authentication fields empty. You are sent to PollBox to sign in and approve. Menu names, and whether custom connectors are available, depend on your plan and organisation settings.
+The pictures are simplified drawings, not screenshots. Menus may have moved since December 2026. You need a PollBox account, and the server has to be reachable over public HTTPS, so `localhost` won't work with claude.ai or ChatGPT.
 
-The server has to be reachable over public HTTPS, so `localhost` won't work here.
+## Claude
+
+![Adding PollBox to Claude in four steps](images/connect-claude.jpg)
+
+1. Go to [claude.ai/customize/connectors](https://claude.ai/customize/connectors), choose **+ Add**, then **Add custom connector**.
+2. Paste the endpoint address and choose **Continue**.
+3. Name it PollBox, keep the detected sign-in method (**OAuth**, automatic registration), choose **Add**, then **Connect**.
+4. Sign in to PollBox, choose permissions and approve.
+
+On Team and Enterprise, an owner first adds it under **Organization settings → Connectors → Add → Custom → Web**. Free accounts can add one custom connector.
+
+## ChatGPT
+
+![Adding PollBox to ChatGPT in four steps](images/connect-chatgpt.jpg)
+
+1. Go to [chatgpt.com/plugins](https://chatgpt.com/plugins), choose **+**, then **Add custom MCP server**.
+2. Upload the icon ([icon-256.png](../public/brand/icon-256.png)), then enter the name and a short description.
+3. Under **Connection** keep **Server URL** and paste the address. Keep **OAuth**, tick **I understand and want to continue**, then choose **Create as a plugin**.
+4. Sign in to PollBox, choose permissions and approve.
+
+Your plan or workspace settings can limit custom servers.
+
+## Why is there no logo?
+
+- **ChatGPT** shows only the icon you upload when adding the server. If you skipped it, remove PollBox and add it again with the icon.
+- **Claude** has no icon upload and ignores the icon a server sends. It looks up the icon of the address's main domain, so anything hosted on `vercel.app` gets that domain's icon. A self-hoster with their own domain gets that domain's favicon. See [anthropics/claude-ai-mcp#152](https://github.com/anthropics/claude-ai-mcp/issues/152).
+
+## Other apps
+
+Any app that can add a remote MCP server with OAuth should work: paste the same address and approve. These steps come from each app's documentation and **have not been tried with PollBox**.
+
+| App | Where to add it |
+|---|---|
+| Gemini | gemini.google.com → Settings → Connected Apps → Custom apps → Add a custom app (US, personal accounts, 18+, English) |
+| Perplexity | Plugins → Add custom → Connector → Add MCP connector (OAuth, Streamable HTTP) |
+| Mistral Vibe (Le Chat) | Connectors → + Add Connector → Custom MCP Connector (admins only) |
+| VS Code Copilot | Command Palette → MCP: Add Server → HTTP, then authenticate |
+| Gemini CLI | `mcpServers` with `httpUrl` in `~/.gemini/settings.json`, then `/mcp auth` |
 
 ## Claude Code
 
