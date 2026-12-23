@@ -5,7 +5,12 @@
   --color-ink: #121316;
   --color-muted: #63666e;
   --color-line: #e6e6e1;
+  --color-control: #8b8e95; /* input and button outlines: 3:1 against cards */
   --color-surface: #f5f5f3;
+  --color-panel: #ffffff; /* cards, inputs, menus */
+  --color-night: #121316; /* surfaces that are dark in both themes */
+  --color-on-lime: #121316;
+  --color-glow: #e4f9c9;
   --color-lime: #a6ee4f;
   --color-lime-hover: #97e23c;
   --color-brand: #2f6a14; /* accessible green for text and accents on light backgrounds */
@@ -19,7 +24,40 @@
   @keyframes float { 50% { transform: translateY(-10px) rotate(3deg); } }
 }
 
+/* Dark mode follows the browser or system setting; there is deliberately no switch. */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #f2f2ee;
+    --color-muted: #a5a8b0;
+    --color-line: #2e3138;
+    --color-control: #6b6f79;
+    --color-surface: #101114;
+    --color-panel: #181a1f;
+    --color-night: #24272f;
+    --color-glow: #1c2a12;
+    --color-brand: #a6ee4f;
+    --color-brand-dark: #c4f58a;
+    --color-brand-soft: #1e2a15;
+    --color-rose-50: #2c1519;
+    --color-rose-200: #5c2630;
+    --color-rose-500: #fb7185;
+    --color-rose-600: #fb7185;
+    --color-rose-700: #fda4af;
+    --color-emerald-50: #10251c;
+    --color-emerald-200: #1f4d39;
+    --color-emerald-700: #6ee7b7;
+    --color-amber-50: #2a2010;
+    --color-amber-800: #fcd34d;
+    --color-amber-900: #fde68a;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+}
+
 html { scroll-behavior: smooth; }
+::placeholder { color: var(--color-muted); }
+/* iOS zooms the page when a focused field is under 16px. */
+@media (max-width: 639px) { input, select, textarea { font-size: 16px !important; } }
 body { @apply bg-surface text-ink antialiased; accent-color: var(--color-brand); }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
@@ -28,8 +66,8 @@ body { @apply bg-surface text-ink antialiased; accent-color: var(--color-brand);
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed bg-ink text-white shadow-sm hover:bg-black; }
-@utility btn-lime { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition bg-lime text-ink hover:bg-lime-hover; }
-@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed border border-line bg-white text-ink hover:bg-surface; }
-@utility input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-ink focus:ring-4 focus:ring-lime/40; }
-@utility card { @apply rounded-2xl border border-line bg-white shadow-soft; }
+@utility btn-primary { @apply max-sm:min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed bg-ink text-surface shadow-sm hover:opacity-90; }
+@utility btn-lime { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition bg-lime text-on-lime hover:bg-lime-hover; }
+@utility btn-ghost { @apply max-sm:min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed border border-control bg-panel text-ink hover:bg-surface; }
+@utility input { @apply w-full rounded-xl border border-control bg-panel px-3.5 py-2.5 text-sm outline-none transition focus:border-ink focus:ring-4 focus:ring-lime/40; }
+@utility card { @apply rounded-2xl border border-line bg-panel shadow-soft; }

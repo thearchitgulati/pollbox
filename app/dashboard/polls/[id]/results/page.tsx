@@ -27,7 +27,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   const url = publicUrl(poll.slug);
   return (
     <>
-      <Link href="/dashboard" className="mb-5 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} />All polls</Link>
+      <Link href="/dashboard" className="mb-3 inline-flex min-h-10 items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} />All polls</Link>
       <div className="card space-y-6 p-7">
         <div>
           <div className="flex flex-wrap items-center gap-2"><h1 className="min-w-0 break-words text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{poll.title}</h1><StatusBadge status={poll.status} /></div>

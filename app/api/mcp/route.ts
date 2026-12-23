@@ -39,14 +39,18 @@ const options = z.array(z.string()).describe("2-6 unique option labels");
 const maxChoices = z.number().int().min(1).max(6).describe("How many options each respondent may select in their single vote. 1 (default) = single choice; higher = multiple choice (checkboxes). Cannot exceed the number of options.");
 
 /** Registers only the tools this key/token is allowed to use, so tools/list reflects its permissions. */
-function buildServer({ userId, scopes }: AiAuth) {
+function buildServer({ userId, scopes }: AiAuth, sendIcons: boolean) {
   const server = new McpServer({
     name: "pollbox",
     title: "PollBox",
     version: "0.3.0",
     websiteUrl: appUrl(),
-    // No `icons` here on purpose: claude.ai ignores them and has open reports of failing to connect when they
-    // are sent (anthropics/claude-ai-mcp#474). ChatGPT takes an icon upload instead. See docs/connect-ai.md.
+    ...(sendIcons && {
+      icons: [
+        { src: `${appUrl()}/brand/icon-256.png`, mimeType: "image/png", sizes: ["256x256"] },
+        { src: `${appUrl()}/brand/mark.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+      ],
+    }),
   });
   const can = (scope: string) => hasScope(scopes, scope);
 
@@ -103,6 +107,16 @@ function buildServer({ userId, scopes }: AiAuth) {
   return server;
 }
 
+/**
+ * The logo is sent the standard MCP way (serverInfo.icons), except to Claude: it does not display it, and there are
+ * open reports of claude.ai failing to connect when it is present (anthropics/claude-ai-mcp#474).
+ */
+async function wantsIcons(req: Request): Promise<boolean> {
+  const body = await req.clone().json().catch(() => null);
+  const client = body?.method === "initialize" ? body.params?.clientInfo?.name : undefined;
+  return typeof client === "string" && !/claude|anthropic/i.test(`${client} ${req.headers.get("user-agent") ?? ""}`);
+}
+
 function unauthorized() {
   return new Response(JSON.stringify({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null }), {
     status: 401,
@@ -137,7 +151,7 @@ async function handle(req: Request): Promise<Response> {
 
   // Stateless: a fresh server + transport per request, JSON responses (no SSE needed on serverless).
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await buildServer(auth).connect(transport);
+  await buildServer(auth, await wantsIcons(req)).connect(transport);
   return transport.handleRequest(req);
 }
 

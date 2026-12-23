@@ -26,7 +26,7 @@ export function MobileNav({ email }: { email: string }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-white md:hidden">
+    <header className="sticky top-0 z-20 border-b border-line bg-panel md:hidden">
       <div className="flex items-center justify-between px-4 py-3">
         <Logo href="/dashboard" />
         <button
@@ -43,7 +43,7 @@ export function MobileNav({ email }: { email: string }) {
         <>
           {/* tap outside the panel to close */}
           <button aria-hidden tabIndex={-1} className="fixed inset-0 top-[57px] -z-10 cursor-default bg-black/20" onClick={() => setOpen(false)} />
-          <nav id="mobile-menu" className="border-t border-line bg-white px-3 py-2 shadow-lg">
+          <nav id="mobile-menu" className="border-t border-line bg-panel px-3 py-2 shadow-lg">
             {LINKS.map(({ href, label, Icon }) => (
               <Link key={href} href={href} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] hover:bg-surface ${pathname === href ? "bg-brand-soft font-medium text-brand" : ""}`}>
                 <Icon size={18} />{label}

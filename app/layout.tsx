@@ -6,7 +6,7 @@ import "./globals.css";
 
 const font = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 const title = "PollBox: ask in chat, decide together";
-const description = "Tell Claude or ChatGPT what you want to ask. PollBox turns it into a link anyone can vote on.";
+const description = "Tell your AI assistant what you want to ask. PollBox turns it into a link anyone can vote on.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { title, description, siteName: "PollBox", type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };
-export const viewport: Viewport = { themeColor: "#121316" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f5f3" }, { media: "(prefers-color-scheme: dark)", color: "#101114" }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

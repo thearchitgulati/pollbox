@@ -22,7 +22,7 @@ export default async function Dashboard() {
         <div className="card p-10 text-center">
           <Sparkles className="mx-auto text-brand" />
           <h2 className="mt-3 font-semibold">No polls yet</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">Create your first poll here, or ask Claude: “Create a poll asking my team which day works best for our weekly meeting.”</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">Create your first poll here, or ask your AI assistant: “Create a poll asking my team which day works best for our weekly meeting.”</p>
           <Link href="/dashboard/polls/new" className="btn-primary mt-5">Create your first poll</Link>
         </div>
       ) : (

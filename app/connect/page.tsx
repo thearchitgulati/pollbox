@@ -7,14 +7,14 @@ import { CopyButton } from "@/components/CopyButton";
 import { appUrl } from "@/lib/polls";
 
 export const metadata: Metadata = {
-  title: "Connect PollBox to Claude or ChatGPT",
-  description: "Step-by-step guide to adding PollBox as a custom MCP server, with pictures.",
+  title: "Connect PollBox to your AI app",
+  description: "Add PollBox to any AI app that supports MCP, with step-by-step pictures.",
 };
 
 /* The panels below are simplified drawings of each app's screens, not screenshots. */
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div role="img" aria-label={`Illustration: ${title}`} className="rounded-2xl border border-line bg-white p-4 text-sm shadow-soft">
+    <div role="img" aria-label={`Illustration: ${title}`} className="rounded-2xl border border-line bg-panel p-4 text-sm shadow-soft">
       <p className="mb-3 border-b border-line pb-2 font-bold">{title}</p>
       <div className="space-y-2.5">{children}</div>
     </div>
@@ -27,14 +27,14 @@ const Field = ({ label, value }: { label: string; value: string }) => (
   </div>
 );
 /** The thing to click. */
-const Click = ({ children }: { children: React.ReactNode }) => <p className="flex w-fit items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white ring-4 ring-lime">{children}</p>;
+const Click = ({ children }: { children: React.ReactNode }) => <p className="flex w-fit items-center gap-1.5 rounded-lg bg-night px-3 py-2 text-xs font-semibold text-white ring-4 ring-lime">{children}</p>;
 const Item = ({ children }: { children: React.ReactNode }) => <p className="rounded-lg bg-surface px-3 py-2 text-xs text-muted">{children}</p>;
 
 function Step({ n, title, text, children }: { n: number; title: string; text: React.ReactNode; children: React.ReactNode }) {
   return (
     <li className="grid items-center gap-4 sm:grid-cols-[1fr_1.15fr] sm:gap-8">
       <div>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-sm font-bold">{n}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-sm font-bold text-on-lime">{n}</span>
         <h3 className="mt-3 text-lg font-bold tracking-tight">{title}</h3>
         <div className="mt-1 text-sm text-muted">{text}</div>
       </div>
@@ -61,17 +61,38 @@ export default function ConnectGuide() {
     <div className="mx-auto max-w-3xl px-5">
       <header className="flex items-center justify-between py-5">
         <Logo />
-        <Link href="/dashboard" className="btn-primary !py-2">Dashboard</Link>
+        <Link href="/dashboard" className="btn-primary !py-2 min-h-10">Dashboard</Link>
       </header>
 
       <main className="pb-16">
         <h1 className="mt-8 text-4xl font-bold tracking-[-0.04em] sm:text-5xl">Connect your AI</h1>
-        <p className="mt-3 text-muted">Add PollBox once, then create polls by asking. You need a PollBox account and this address:</p>
+        <p className="mt-3 text-muted">PollBox works over MCP, the open standard AI apps use to connect tools. Add it once, then create polls by asking. You need a PollBox account and this address:</p>
         <div className="card mt-5 flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap">
-          <code className="min-w-0 flex-1 break-all rounded-xl bg-surface px-4 py-3 text-sm">{mcp}</code>
+          <code className="min-w-0 flex-1 basis-full break-all rounded-xl bg-surface px-4 py-3 text-sm sm:basis-0">{mcp}</code>
           <CopyButton text={mcp} label="Copy address" />
         </div>
-        <nav aria-label="Choose your app" className="mt-6 flex flex-wrap gap-2">
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold tracking-tight">In any MCP app</h2>
+          <p className="mt-1 text-sm text-muted">Find the option to add a connector, plugin or MCP server, and enter:</p>
+          <dl className="card mt-4 divide-y divide-line text-sm">
+            {[
+              ["Server URL", mcp],
+              ["Transport", "Streamable HTTP"],
+              ["Sign-in", "OAuth (registers automatically). Apps without it can send a PollBox key as a bearer token."],
+              ["Name", "PollBox"],
+              ["Description", "Create polls and see results"],
+            ].map(([k, v]) => (
+              <div key={k} className="gap-4 px-4 py-3 sm:flex"><dt className="w-32 shrink-0 font-semibold">{k}</dt><dd className={`text-muted ${k === "Server URL" ? "break-all" : ""}`}>{v}</dd></div>
+            ))}
+            <div className="items-center gap-4 px-4 py-3 sm:flex">
+              <dt className="w-32 shrink-0 font-semibold">Icon</dt>
+              <dd className="flex items-center gap-3"><Mark size={32} /><a href="/brand/icon-256.png" download="pollbox-icon.png" className="flex items-center gap-1.5 font-semibold text-brand underline"><Download size={15} />Download, if your app asks for one</a></dd>
+            </div>
+          </dl>
+        </section>
+
+        <h2 className="mt-14 text-sm font-semibold text-muted">Step by step</h2>
+        <nav aria-label="Choose your app" className="mt-3 flex flex-wrap gap-2">
           <a href="#claude" className="btn-ghost">Claude</a>
           <a href="#chatgpt" className="btn-ghost">ChatGPT</a>
           <a href="#claude-code" className="btn-ghost">Claude Code</a>
@@ -116,7 +137,7 @@ export default function ConnectGuide() {
                 <Item>Add custom MCP server</Item>
               </Panel>
             </Step>
-            <Step n={2} title="Add the icon and name" text={<>ChatGPT only shows a logo if you upload one. <a href="/brand/icon-256.png" download="pollbox-icon.png" className="mt-3 flex w-fit items-center gap-2 font-semibold text-brand underline"><Download size={15} />Download the PollBox icon</a></>}>
+            <Step n={2} title="Add the icon and name" text={<>Upload the PollBox icon (download it above), then enter the name and description.</>}>
               <Panel title="Add custom MCP server">
                 <div className="flex items-center gap-3"><span className="rounded-xl ring-4 ring-lime"><Mark size={44} /></span><span className="text-xs font-semibold">Icon (optional)</span></div>
                 <Field label="Name" value="PollBox" />
@@ -138,13 +159,13 @@ export default function ConnectGuide() {
         <section id="claude-code" className="scroll-mt-6 pt-16">
           <h2 className="text-2xl font-bold tracking-tight">Claude Code</h2>
           <p className="mt-1 text-sm text-muted">Generate a key in Dashboard → Connect AI, then run:</p>
-          <pre className="mt-4 overflow-x-auto rounded-2xl bg-ink p-5 text-xs leading-relaxed text-white">{`claude mcp add --transport http pollbox ${mcp} \\
+          <pre className="mt-4 overflow-x-auto rounded-2xl bg-night p-5 text-xs leading-relaxed text-white">{`claude mcp add --transport http pollbox ${mcp} \\
   --header "Authorization: Bearer <your-key>"`}</pre>
         </section>
 
         <section id="other" className="scroll-mt-6 pt-16">
           <h2 className="text-2xl font-bold tracking-tight">Other apps</h2>
-          <p className="mt-1 text-sm text-muted">PollBox uses the open MCP standard, so any app that can add a remote MCP server with OAuth should work. Paste the same address and approve. The steps below come from each app's documentation; we haven't tried them.</p>
+          <p className="mt-1 text-sm text-muted">Use the same details as above. These menu paths come from each app's documentation; we haven't tried them.</p>
           <dl className="card mt-5 divide-y divide-line text-sm">
             {[
               ["Gemini", "gemini.google.com → Settings → Connected Apps → Custom apps → Add a custom app. US, personal accounts, 18+, English."],

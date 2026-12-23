@@ -6,12 +6,26 @@ Create a PollBox account first. There are two ways to authenticate:
 
 | Method | Use it for | How |
 |---|---|---|
-| OAuth 2.1 | claude.ai and ChatGPT connectors | Paste the endpoint URL, sign in, choose permissions |
+| OAuth 2.1 | Any MCP app with sign-in, such as Claude or ChatGPT | Paste the endpoint URL, sign in, choose permissions |
 | API key | Claude Code, Claude Desktop, API clients | Generate it in **Dashboard → Connect AI** and send it as a bearer token |
 
 A version of this guide with the address filled in is on the website: [pollbox-plum.vercel.app/connect](https://pollbox-plum.vercel.app/connect).
 
 The pictures are simplified drawings, not screenshots. Menus may have moved since December 2026. You need a PollBox account, and the server has to be reachable over public HTTPS, so `localhost` won't work with claude.ai or ChatGPT.
+
+## In any MCP app
+
+Find the option to add a connector, plugin or MCP server, and enter:
+
+| Setting | Value |
+|---|---|
+| Server URL | `https://pollbox-plum.vercel.app/api/mcp` |
+| Transport | Streamable HTTP |
+| Sign-in | OAuth (registers automatically). Apps without it can send a PollBox key as a bearer token. |
+| Name | PollBox |
+| Icon, if asked | [icon-256.png](../public/brand/icon-256.png) |
+
+The steps for particular apps follow.
 
 ## Claude
 
@@ -35,10 +49,13 @@ On Team and Enterprise, an owner first adds it under **Organization settings →
 
 Your plan or workspace settings can limit custom servers.
 
-## Why is there no logo?
+## Logo
 
-- **ChatGPT** shows only the icon you upload when adding the server. If you skipped it, remove PollBox and add it again with the icon.
-- **Claude** has no icon upload and ignores the icon a server sends. It looks up the icon of the address's main domain, so anything hosted on `vercel.app` gets that domain's icon. A self-hoster with their own domain gets that domain's favicon. See [anthropics/claude-ai-mcp#152](https://github.com/anthropics/claude-ai-mcp/issues/152).
+PollBox sends its logo the standard MCP way (`serverInfo.icons`). Whether it appears is up to the app:
+
+- **Apps with an icon field** (ChatGPT): upload the icon when adding the server. To change it, remove PollBox and add it again.
+- **Claude** shows the icon of the address's main domain, so anything on `vercel.app` gets that domain's icon; only a domain of your own changes this. PollBox does not send Claude the logo, because of open reports that it can break connecting ([#474](https://github.com/anthropics/claude-ai-mcp/issues/474), [#152](https://github.com/anthropics/claude-ai-mcp/issues/152)).
+- **Other apps** may or may not use it; none has been checked.
 
 ## Other apps
 

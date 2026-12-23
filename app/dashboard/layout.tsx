@@ -15,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-surface md:flex">
       <MobileNav email={user.email} />
-      <aside className="hidden border-r border-line bg-white p-4 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:self-start md:overflow-y-auto">
+      <aside className="hidden border-r border-line bg-panel p-4 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:self-start md:overflow-y-auto">
         <Logo href="/dashboard" />
         <nav className="mt-6 flex flex-col gap-1 text-sm">
           <Link href="/dashboard" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><LayoutList size={16} />Polls</Link>
@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </nav>
         <div className="mt-auto space-y-2"><p className="max-w-full truncate text-xs text-muted" title={user.email}>{user.email}</p><LogoutButton /><Credit className="border-t border-line pt-3" /></div>
       </aside>
-      <main className="mx-auto w-full max-w-4xl flex-1 p-5 md:p-10">
+      <main className="min-w-0 mx-auto w-full max-w-4xl flex-1 p-5 md:p-10">
         {children}
         <Credit className="mt-10 text-center md:hidden" />
       </main>
