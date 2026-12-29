@@ -44,7 +44,7 @@ PollBox contains **no AI code and needs no AI API keys**. Your assistant does th
 
 For every vote, PollBox records the respondent's **name, browser, operating system and device type** (not their IP address). The poll owner can see and export them. The voting form says so, and respondents can remove their response. If you share polls or run your own instance, you are still responsible for following the privacy laws that apply to you.
 
-Duplicate votes are blocked with a browser cookie, not verified identity. Don't use PollBox for elections or anything where a repeat vote matters. See [Security and limitations](docs/security.md).
+PollBox allows one vote per browser, using a cookie, not verified identity. Don't use PollBox for elections or anything where a repeat vote matters. See [Security and limitations](docs/security.md).
 
 ## Run your own
 

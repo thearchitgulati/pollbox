@@ -68,7 +68,7 @@ Regenerating a key revokes the old key and sets `ai_revoked_before`, which inval
 
 **Owner**
 1. `/signup` (or `/login`) → `/dashboard`. The first account claims any owner-less polls.
-2. Create a poll in the dashboard (title, description, 2–6 options, "votes per person") **or** connect an AI:
+2. Create a poll in the dashboard (title, description, 2–6 options, "options per vote") **or** connect an AI:
    - *claude.ai / ChatGPT:* add a custom connector with the MCP URL → redirected to `/oauth/authorize` → sign in → pick scopes → Approve → connector registers itself (RFC 7591), uses PKCE, gets tokens.
    - *Claude Code / API:* Dashboard → **Connect AI** → generate a key (pick scopes; hidden by default with eye and copy buttons; shows last used; regenerate revokes the old one) → send it as a bearer token.
 3. The AI (or the dashboard) creates the poll as a draft → publish → the respondent link is `<APP_URL>/p/<title-slug>-<6 hex>`.

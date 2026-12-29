@@ -67,7 +67,7 @@ export function PollForm({ initial }: { initial?: Initial }) {
         {options.length >= 6 && !locked && <span className="ml-3 text-xs text-muted">Maximum of 6 options</span>}
       </div>
       <div>
-        <label className="mb-1.5 block text-sm font-medium" htmlFor="max-choices">Votes per person</label>
+        <label className="mb-1.5 block text-sm font-medium" htmlFor="max-choices">Options per vote</label>
         <span className="relative block max-w-xs">
           <select id="max-choices" className="input appearance-none truncate !pr-9 text-left disabled:opacity-60" disabled={locked} value={Math.min(maxChoices, Math.max(filled, 1))} onChange={(e) => setMaxChoices(Number(e.target.value))}>
             {Array.from({ length: Math.max(filled, 1) }, (_, i) => i + 1).map((n) => (
@@ -76,7 +76,7 @@ export function PollForm({ initial }: { initial?: Initial }) {
           </select>
           <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
         </span>
-        <p className="mt-1.5 text-xs text-muted">Each person can still vote only once. This sets how many options they can tick in that single vote.{locked && " Locked because votes already exist."}</p>
+        <p className="mt-1.5 text-xs text-muted">Each browser can vote once. This sets how many options can be ticked in that vote.{locked && " Locked because votes already exist."}</p>
       </div>
       {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       <div className="flex gap-3 border-t border-line pt-5">

@@ -19,7 +19,7 @@ Usage tracking is first-party and holds no personal data: where each poll was cr
 
 ## Limitations
 
-- Clearing cookies or switching browser allows another vote.
+- One vote per browser, not per person: clearing cookies or switching browser allows another vote.
 - Rate limiting is in memory, so it applies per server instance.
 - Sign-up is open, with no email verification or password reset.
 - Access tokens last 1 hour and refresh tokens 30 days. Refresh tokens are not rotated.

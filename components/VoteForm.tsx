@@ -55,7 +55,7 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
     return (
       <div className="space-y-3">
         {justVoted && <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700"><CheckCircle2 size={18} />Thanks, your vote has been recorded.</p>}
-        {chosen.length > 0 && !justVoted && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand">This poll can only be voted once per user, and you've already voted.</p>}
+        {chosen.length > 0 && !justVoted && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand">This poll allows one vote per browser, and you've already voted.</p>}
         <ul className="space-y-3">
           {options.map((o) => {
             const mine = chosen.includes(o.id);
@@ -96,7 +96,7 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
         <input id="voter-name" className="input" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
       </div>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      <p className="text-xs text-muted">Your name, answer, browser and device type are saved and shown to the person who created this poll. You can remove your response from this page later.</p>
+      <p className="text-xs text-muted">One vote per browser. Your name, answer, browser and device type are saved and shown to the person who created this poll. You can remove your response from this page later.</p>
       <button className="btn-primary w-full !py-3" onClick={vote} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />}Submit vote</button>
     </div>
   );

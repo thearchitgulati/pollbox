@@ -80,7 +80,7 @@ export default function Landing() {
 
         <section className="mx-auto max-w-3xl px-5 pb-24 text-center">
           <p className="text-2xl font-semibold leading-snug tracking-[-0.02em] sm:text-3xl">
-            An assistant can write a poll in seconds. It can't host a link, stop double votes or remember the answers.{" "}
+            An assistant can write a poll in seconds. It can't host a link, limit each browser to one vote or remember the answers.{" "}
             <span className="text-muted">PollBox does that part, so your group decides instead of scrolling past.</span>
           </p>
           <a href={PORTFOLIO_URL} target="_blank" rel="noopener" className="mt-8 inline-flex items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left shadow-soft">
