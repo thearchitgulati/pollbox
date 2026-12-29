@@ -96,7 +96,7 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
         <input id="voter-name" className="input" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
       </div>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      <p className="text-xs text-muted">Your name, answer, IP address, browser and device type are saved and shown to the person who created this poll. You can remove your response from this page later.</p>
+      <p className="text-xs text-muted">Your name, answer, browser and device type are saved and shown to the person who created this poll. You can remove your response from this page later.</p>
       <button className="btn-primary w-full !py-3" onClick={vote} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />}Submit vote</button>
     </div>
   );

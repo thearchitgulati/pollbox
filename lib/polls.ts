@@ -163,7 +163,7 @@ export async function listPolls(ownerId: string): Promise<(Poll & { total_votes:
   return (polls.data ?? []).map((p: any) => ({ ...normalize(p), total_votes: t.get(p.id) ?? 0 }));
 }
 
-export type VoterInfo = { name: string; ip: string | null; userAgent: string | null; device: DeviceInfo };
+export type VoterInfo = { name: string; userAgent: string | null; device: DeviceInfo };
 
 export async function castVote(slug: string, optionIds: string[], tokenHash: string, voter: VoterInfo): Promise<VoteOutcome> {
   const { data, error } = await db().rpc("cast_vote", {
@@ -171,7 +171,7 @@ export async function castVote(slug: string, optionIds: string[], tokenHash: str
     p_option_ids: optionIds,
     p_token_hash: tokenHash,
     p_voter_name: voter.name,
-    p_ip: voter.ip,
+    p_ip: null, // IP addresses are deliberately not stored
     p_user_agent: voter.userAgent,
     p_browser: voter.device.browser,
     p_os: voter.device.os,
@@ -198,13 +198,13 @@ export async function getVoteTotal(pollId: string): Promise<number> {
   return count ?? 0;
 }
 
-export type VoteRecord = { id: string; voter_name: string | null; option_ids: string[]; option_texts: string[]; ip_address: string | null; browser: string | null; os: string | null; device_type: string | null; created_at: string };
+export type VoteRecord = { id: string; voter_name: string | null; option_ids: string[]; option_texts: string[]; browser: string | null; os: string | null; device_type: string | null; created_at: string };
 
 /** Per-voter audit rows for the poll owner's dashboard (newest first, capped at 500). */
 export async function listVotes(pollId: string, ownerId: string): Promise<VoteRecord[]> {
   const poll = await getPoll(pollId, ownerId); // ownership check
   const order = new Map(poll.options.map((o) => [o.id, o.position]));
-  const { data, error } = await db().from("ballots").select("id, voter_name, ip_address, browser, os, device_type, created_at, choices:vote_choices(option:poll_options(id, option_text))").eq("poll_id", pollId).order("created_at", { ascending: false }).limit(500);
+  const { data, error } = await db().from("ballots").select("id, voter_name, browser, os, device_type, created_at, choices:vote_choices(option:poll_options(id, option_text))").eq("poll_id", pollId).order("created_at", { ascending: false }).limit(500);
   if (error) throw dbError(error);
   return (data ?? []).map((v: any) => ({
     id: v.id,
@@ -213,7 +213,6 @@ export async function listVotes(pollId: string, ownerId: string): Promise<VoteRe
       const opts = [...(v.choices ?? [])].map((c: any) => c.option).filter(Boolean).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
       return { option_ids: opts.map((o: any) => o.id as string), option_texts: opts.map((o: any) => o.option_text as string) };
     })(),
-    ip_address: v.ip_address,
     browser: v.browser,
     os: v.os,
     device_type: v.device_type,

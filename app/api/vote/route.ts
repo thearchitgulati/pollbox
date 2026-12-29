@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { isIP } from "node:net";
 import { castVote, deleteOwnResponse, getPublicPollBySlug, getVoteTotal } from "@/lib/polls";
 import { hashVoterToken, newVoterToken, VOTER_COOKIE } from "@/lib/voter";
 import { rateLimit } from "@/lib/ratelimit";
@@ -17,6 +16,7 @@ const MESSAGES = {
 } as const;
 
 export async function POST(req: Request) {
+  // Used for rate limiting only; it is never stored.
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? req.headers.get("x-real-ip") ?? "unknown";
   if (!rateLimit(`vote:${ip}`, 20, 60_000)) return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
   try {
@@ -33,7 +33,6 @@ export async function POST(req: Request) {
     const token = existing && /^[a-f0-9]{64}$/.test(existing) ? existing : newVoterToken();
     const outcome = await castVote(slug, idsResult.data, hashVoterToken(token, slug), {
       name: nameResult.data,
-      ip: isIP(ip) ? ip : null,
       userAgent: userAgent || null,
       device: parseUserAgent(userAgent),
     });

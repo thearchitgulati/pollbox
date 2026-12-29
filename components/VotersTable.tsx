@@ -33,7 +33,7 @@ export function VotersTable({ pollId, votes, options, truncated, filename }: { p
       if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
       return `"${t.replace(/"/g, '""')}"`;
     };
-    const rows = [["Name", "Voted for", "IP address", "Browser", "OS", "Device type", "Voted at (UTC)"], ...shown.map((v) => [v.voter_name, v.option_texts.join("; "), v.ip_address, v.browser, v.os, v.device_type, v.created_at])];
+    const rows = [["Name", "Voted for", "Browser", "OS", "Device type", "Voted at (UTC)"], ...shown.map((v) => [v.voter_name, v.option_texts.join("; "), v.browser, v.os, v.device_type, v.created_at])];
     const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -85,27 +85,26 @@ export function VotersTable({ pollId, votes, options, truncated, filename }: { p
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted"><LocalTime iso={v.created_at} />{remove(v)}</span>
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">{v.option_texts.map((t, i) => <span key={i} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand [overflow-wrap:anywhere]">{t}</span>)}</div>
-            <p className="mt-2 text-xs text-muted [overflow-wrap:anywhere]">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "Device n/a"} · {v.ip_address ?? "IP n/a"}</p>
+            <p className="mt-2 text-xs text-muted [overflow-wrap:anywhere]">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "Device n/a"}</p>
           </li>
         ))}
         {shown.length === 0 && <li className="rounded-xl border border-line px-3 py-6 text-center text-sm text-muted">No respondents match these filters.</li>}
       </ul>
 
       <div className="hidden overflow-x-auto rounded-xl border border-line sm:block">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-surface text-xs text-muted"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Voted for</th><th className="px-3 py-2 font-medium">IP</th><th className="px-3 py-2 font-medium">Device</th><th className="px-3 py-2 font-medium">When</th><th className="px-3 py-2"><span className="sr-only">Delete</span></th></tr></thead>
+        <table className="w-full min-w-[560px] text-left text-sm">
+          <thead className="bg-surface text-xs text-muted"><tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Voted for</th><th className="px-3 py-2 font-medium">Device</th><th className="px-3 py-2 font-medium">When</th><th className="px-3 py-2"><span className="sr-only">Delete</span></th></tr></thead>
           <tbody>
             {shown.map((v) => (
               <tr key={v.id} className="border-t border-line">
                 <td className="max-w-[12rem] px-3 py-2 [overflow-wrap:anywhere]">{v.voter_name ?? <span className="text-muted">n/a</span>}</td>
                 <td className="max-w-[16rem] px-3 py-2 [overflow-wrap:anywhere]">{v.option_texts.join(", ")}</td>
-                <td className="whitespace-nowrap px-3 py-2 tabular-nums">{v.ip_address ?? "n/a"}</td>
                 <td className="px-3 py-2">{v.browser ? `${v.browser} · ${v.os} · ${v.device_type}` : "n/a"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-muted"><LocalTime iso={v.created_at} /></td>
                 <td className="px-1">{remove(v)}</td>
               </tr>
             ))}
-            {shown.length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-center text-muted">No respondents match these filters.</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">No respondents match these filters.</td></tr>}
           </tbody>
         </table>
       </div>

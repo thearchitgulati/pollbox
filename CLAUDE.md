@@ -53,7 +53,7 @@ All data access is server-side with the **service role key**. RLS is enabled on 
 ### Data model
 - `app_users` (email, password_hash, `ai_revoked_before`), `sessions`, `api_keys` (one active per user, `scopes[]`, `last_used_at`, `revoked_at`).
 - `polls` (status `draft`/`published`/`closed`, `owner_id`, `max_choices` 1–6, `is_demo`), `poll_options` (2–6 per poll).
-- `ballots` (one per respondent per poll: `unique(poll_id, voter_token_hash)`, plus name, IP, user-agent, browser, OS, device type) and `vote_choices` (one row per option picked; composite FK forces the option to belong to the poll).
+- `ballots` (one per respondent per poll: `unique(poll_id, voter_token_hash)`, plus name, user-agent, browser, OS, device type) and `vote_choices` (one row per option picked; composite FK forces the option to belong to the poll).
 - `oauth_used_codes` (single-use marker per authorization code, linked to `user_id`, client name and scope).
 - Enforced in the DB: ≥2 options to publish, closed polls can't be reopened, only published polls accept ballots, a ballot never exceeds `max_choices`, options can't change once ballots exist.
 
@@ -77,7 +77,7 @@ Regenerating a key revokes the old key and sets `ai_revoked_before`, which inval
 
 **Respondent** (no account)
 1. Open `/p/<slug>`. Draft or unknown slug → "Poll not found".
-2. Pick one option (radio) or up to `max_choices` (checkboxes), enter a name, submit. Name, IP and device are recorded and visible only to the poll owner. The form shows a notice saying so, and the respondent can remove their response (`DELETE /api/vote`).
+2. Pick one option (radio) or up to `max_choices` (checkboxes), enter a name, submit. Name and device are recorded and visible only to the poll owner; IP addresses are not stored (the `ip_address` column is unused). The form shows a notice saying so, and the respondent can remove their response (`DELETE /api/vote`).
 3. After voting, or on any return visit: poll title, all options with their choice(s) marked, a one-vote-per-user banner (returning visits only), and "N votes total" only at 10+ ballots. No counts or percentages. Closed polls show the same read-only view with a closed badge.
 
 **MCP tools** (scope-gated): `create_poll`, `update_poll` (write) · `publish_poll` (publish) · `get_poll`, `get_poll_results` (read) · `close_poll` (close). For multiple-choice polls, results are per respondent, so percentages can total over 100%.

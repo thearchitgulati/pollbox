@@ -11,7 +11,7 @@
 
 ## Personal data
 
-Each vote stores a name, IP address, user agent, browser, operating system and device type, visible to the poll owner. The voting form says so before submitting. There is no automatic expiry.
+Each vote stores a name, user agent, browser, operating system and device type, visible to the poll owner. IP addresses are used in memory for rate limiting and are not stored. Votes cast before this change may still have one in the database. The voting form says so before submitting. There is no automatic expiry.
 
 Deleting: respondents can remove their response from the poll page (same browser). Owners can delete a response or a whole poll from the results page, and their account under **Dashboard → Account**.
 
