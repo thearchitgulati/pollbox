@@ -83,6 +83,7 @@ Regenerating a key revokes the old key and sets `ai_revoked_before`, which inval
 **MCP tools** (scope-gated): `create_poll`, `update_poll` (write) · `publish_poll` (publish) · `get_poll`, `get_poll_results` (read) · `close_poll` (close). For multiple-choice polls, results are per respondent, so percentages can total over 100%.
 
 ## Conventions and gotchas
+- **Metrics:** `/dashboard/metrics` is admin-only (`ADMIN_USER_IDS`); calculations are in `lib/metrics-summary.ts`. Vercel Web Analytics is wrapped by `components/SiteAnalytics.tsx`, which redacts poll slugs and ids.
 - **Tracking:** `lib/events.ts` (migration 0008) records poll source and link opens, with no personal data. Queries are in `supabase/metrics.sql`. Tracking failures are only logged.
 - **Wording:** the dashboard says "respondent", not "voter". Internal names (`voter_name`, `voter_token_hash`) are unchanged.
 - **Times:** show every timestamp through `components/LocalTime.tsx` (browser's local time zone; the server only knows UTC).

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import { PORTFOLIO_URL } from "@/components/Credit";
 import { appUrl } from "@/lib/polls";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
 
 const font = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
@@ -23,7 +24,7 @@ export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={font.variable}>
-      <body>{children}</body>
+      <body>{children}<SiteAnalytics /></body>
     </html>
   );
 }

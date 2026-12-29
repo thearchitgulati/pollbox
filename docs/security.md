@@ -15,7 +15,9 @@ Each vote stores a name, user agent, browser, operating system and device type, 
 
 Deleting: respondents can remove their response from the poll page (same browser). Owners can delete a response or a whole poll from the results page, and their account under **Dashboard → Account**.
 
-Usage tracking is first-party and holds no personal data: where each poll was created, and a count of poll link opens.
+Usage tracking holds no personal data: where each poll was created, and a count of poll link opens. On Vercel, [Web Analytics](https://vercel.com/docs/analytics/privacy-policy) (cookieless) counts page visits if you switch it on; poll links and ids are removed from the addresses before they are sent.
+
+Product-wide metrics at `/dashboard/metrics` are visible only to accounts listed in `ADMIN_USER_IDS`.
 
 ## Limitations
 

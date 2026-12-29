@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { KeyRound, LayoutList, Menu, Plus, UserRound, X } from "lucide-react";
+import { BarChart3, KeyRound, LayoutList, Menu, Plus, UserRound, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 
@@ -14,7 +14,8 @@ const LINKS = [
 ];
 
 /** Phone header with a hamburger menu. The desktop sidebar takes over from the md breakpoint. */
-export function MobileNav({ email }: { email: string }) {
+export function MobileNav({ email, admin }: { email: string; admin: boolean }) {
+  const links = admin ? [...LINKS, { href: "/dashboard/metrics", label: "Metrics", Icon: BarChart3 }] : LINKS;
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -45,7 +46,7 @@ export function MobileNav({ email }: { email: string }) {
           {/* tap outside the panel to close */}
           <button aria-hidden tabIndex={-1} className="fixed inset-0 top-[57px] -z-10 cursor-default bg-black/20" onClick={() => setOpen(false)} />
           <nav id="mobile-menu" className="border-t border-line bg-panel px-3 py-2 shadow-lg">
-            {LINKS.map(({ href, label, Icon }) => (
+            {links.map(({ href, label, Icon }) => (
               <Link key={href} href={href} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] hover:bg-surface ${pathname === href ? "bg-brand-soft font-medium text-brand" : ""}`}>
                 <Icon size={18} />{label}
               </Link>
