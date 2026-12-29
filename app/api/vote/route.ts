@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isIP } from "node:net";
-import { castVote, getPublicPollBySlug, getVoteTotal } from "@/lib/polls";
+import { castVote, deleteOwnResponse, getPublicPollBySlug, getVoteTotal } from "@/lib/polls";
 import { hashVoterToken, newVoterToken, VOTER_COOKIE } from "@/lib/voter";
 import { rateLimit } from "@/lib/ratelimit";
 import { errorResponse } from "@/lib/http";
@@ -45,6 +45,22 @@ export async function POST(req: Request) {
     const res = NextResponse.json({ outcome, total_votes: await getVoteTotal(poll!.id) });
     res.cookies.set(VOTER_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
     return res;
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+/** Lets a respondent remove their own response, from the browser they voted in. */
+export async function DELETE(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  if (!rateLimit(`unvote:${ip}`, 20, 60_000)) return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+  try {
+    const { slug } = await req.json().catch(() => ({}));
+    const token = (await cookies()).get(VOTER_COOKIE)?.value;
+    if (typeof slug !== "string" || !token || !(await deleteOwnResponse(slug, hashVoterToken(token, slug)))) {
+      return NextResponse.json({ error: "No response to remove" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
   } catch (e) {
     return errorResponse(e);
   }

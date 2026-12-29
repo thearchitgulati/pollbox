@@ -220,3 +220,26 @@ export async function listVotes(pollId: string, ownerId: string): Promise<VoteRe
     created_at: v.created_at,
   }));
 }
+
+/** Permanently removes a poll with its options, responses and usage events. */
+export async function deletePoll(id: string, ownerId: string): Promise<void> {
+  const poll = await getPoll(id, ownerId); // ownership check
+  const { error } = await db().from("polls").delete().eq("id", poll.id);
+  if (error) throw dbError(error);
+}
+
+export async function deleteResponse(pollId: string, responseId: string, ownerId: string): Promise<void> {
+  const poll = await getPoll(pollId, ownerId); // ownership check
+  const { data, error } = await db().from("ballots").delete().eq("id", parseId(responseId)).eq("poll_id", poll.id).select("id");
+  if (error) throw dbError(error);
+  if (!data.length) throw new PollError("not_found", "Response not found");
+}
+
+/** A respondent removing their own response, identified by their browser's voter token. */
+export async function deleteOwnResponse(slug: string, tokenHash: string): Promise<boolean> {
+  const poll = await getPublicPollBySlug(slug);
+  if (!poll) return false;
+  const { data, error } = await db().from("ballots").delete().eq("poll_id", poll.id).eq("voter_token_hash", tokenHash).select("id");
+  if (error) throw dbError(error);
+  return data.length > 0;
+}

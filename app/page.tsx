@@ -17,7 +17,7 @@ const faqs = [
   { q: "Do people need an account to vote?", a: "No. They open the link, pick, type their name and submit. Only the person creating polls signs in." },
   { q: "Does PollBox use its own AI?", a: "No. Your assistant writes the poll and reads the results. PollBox stores it, serves the link and counts. It needs no AI API keys." },
   { q: "Which assistants work?", a: "Any app that can add a remote MCP server. Claude and ChatGPT are tested, and the connect guide covers others." },
-  { q: "What is recorded when someone votes?", a: "Their name, IP address, browser, operating system and device type. The poll owner can see and export these." },
+  { q: "What is recorded when someone votes?", a: "Their name, IP address, browser, operating system and device type. The poll owner can see and export these. The voting form says so, and you can remove your response from the same page." },
   { q: "Can someone vote twice?", a: "One vote per browser. Clearing cookies or switching browser allows another, so don't use PollBox for elections." },
 ];
 

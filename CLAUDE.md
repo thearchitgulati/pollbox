@@ -35,7 +35,7 @@ All data access is server-side with the **service role key**. RLS is enabled on 
 ### Directories
 - `app/` pages and route handlers. `app/dashboard/*` (owner UI, guarded in `layout.tsx`), `app/p/[slug]` (public voting), `app/login`, `app/signup`, `app/oauth/authorize` (consent), `app/api/*`, `app/.well-known/*` (OAuth metadata).
 - `components/` UI. Client components that matter: `VoteForm`, `PollForm`, `KeyCard`, `ScopePicker`, `VotersTable`, `MobileNav`, `LocalTime`.
-- `lib/` all logic (below). `supabase/migrations/` SQL, run **manually** in the Supabase SQL editor, in order (0001–0007). `scripts/` seed and DB check. `local/` is git-ignored: one-off scripts and generated credentials.
+- `lib/` all logic (below). `supabase/migrations/` SQL, run **manually** in the Supabase SQL editor, in order (0001–0008). `scripts/` seed and DB check. `local/` is git-ignored: one-off scripts and generated credentials.
 
 ### Key modules (`lib/`)
 | File | Role |
@@ -77,12 +77,13 @@ Regenerating a key revokes the old key and sets `ai_revoked_before`, which inval
 
 **Respondent** (no account)
 1. Open `/p/<slug>`. Draft or unknown slug → "Poll not found".
-2. Pick one option (radio) or up to `max_choices` (checkboxes), enter a name, submit. Name, IP and device are recorded and visible only to the poll owner. By design the form does **not** show a notice about this.
+2. Pick one option (radio) or up to `max_choices` (checkboxes), enter a name, submit. Name, IP and device are recorded and visible only to the poll owner. The form shows a notice saying so, and the respondent can remove their response (`DELETE /api/vote`).
 3. After voting, or on any return visit: poll title, all options with their choice(s) marked, a one-vote-per-user banner (returning visits only), and "N votes total" only at 10+ ballots. No counts or percentages. Closed polls show the same read-only view with a closed badge.
 
 **MCP tools** (scope-gated): `create_poll`, `update_poll` (write) · `publish_poll` (publish) · `get_poll`, `get_poll_results` (read) · `close_poll` (close). For multiple-choice polls, results are per respondent, so percentages can total over 100%.
 
 ## Conventions and gotchas
+- **Tracking:** `lib/events.ts` (migration 0008) records poll source and link opens, with no personal data. Queries are in `supabase/metrics.sql`. Tracking failures are only logged.
 - **Wording:** the dashboard says "respondent", not "voter". Internal names (`voter_name`, `voter_token_hash`) are unchanged.
 - **Times:** show every timestamp through `components/LocalTime.tsx` (browser's local time zone; the server only knows UTC).
 - **Migrations are manual.** `0006` **truncates all data** and must be run only once. `0007` replaces `votes` with `ballots` + `vote_choices`. After adding a migration, say it must be run before deploying.

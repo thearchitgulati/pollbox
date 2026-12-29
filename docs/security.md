@@ -11,7 +11,11 @@
 
 ## Personal data
 
-Each vote stores a name, IP address, user agent, browser, operating system and device type, visible to the poll owner. Respondents are not shown a notice. There is no automatic expiry and no delete button: remove data with SQL in Supabase.
+Each vote stores a name, IP address, user agent, browser, operating system and device type, visible to the poll owner. The voting form says so before submitting. There is no automatic expiry.
+
+Deleting: respondents can remove their response from the poll page (same browser). Owners can delete a response or a whole poll from the results page, and their account under **Dashboard → Account**.
+
+Usage tracking is first-party and holds no personal data: where each poll was created, and a count of poll link opens.
 
 ## Limitations
 
@@ -20,7 +24,7 @@ Each vote stores a name, IP address, user agent, browser, operating system and d
 - Sign-up is open, with no email verification or password reset.
 - Access tokens last 1 hour and refresh tokens 30 days. Refresh tokens are not rotated.
 - Generating your first ever API key does not disconnect OAuth apps already connected. Regenerate it to do that.
-- Polls can't be deleted from the dashboard or through MCP.
+- Polls can be deleted from the dashboard but not through MCP.
 
 ## Reporting a vulnerability
 

@@ -9,6 +9,7 @@ import { ResultBars } from "@/components/ResultBars";
 import { VotersTable } from "@/components/VotersTable";
 import { CopyButton } from "@/components/CopyButton";
 import { PollActionButton } from "@/components/PollActions";
+import { DeleteButton } from "@/components/DeleteButton";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         <ResultBars results={results} />
         {votes.length > 0 && (
           <VotersTable
+            pollId={poll.id}
             votes={votes}
             options={poll.options}
             truncated={results.total_votes > votes.length}
@@ -61,6 +63,9 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               </div>
             </>
           )}
+        </div>
+        <div className="flex justify-end border-t border-line pt-4">
+          <DeleteButton url={`/api/polls/${poll.id}`} label="Delete poll" redirectTo="/dashboard" confirm="Permanently delete this poll and all its responses? This cannot be undone.">Delete poll</DeleteButton>
         </div>
       </div>
     </>

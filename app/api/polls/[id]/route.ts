@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
-import { closePoll, publishPoll, updatePoll } from "@/lib/polls";
+import { closePoll, deletePoll, publishPoll, updatePoll } from "@/lib/polls";
 import { errorResponse, readJson } from "@/lib/http";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -20,6 +20,17 @@ export async function PATCH(req: Request, { params }: Ctx) {
     else if (action === "close") poll = await closePoll(id, user.id);
     if (!poll) return NextResponse.json({ error: "Nothing to do" }, { status: 400 });
     return NextResponse.json({ poll });
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+export async function DELETE(_req: Request, { params }: Ctx) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    await deletePoll((await params).id, user.id);
+    return NextResponse.json({ ok: true });
   } catch (e) {
     return errorResponse(e);
   }

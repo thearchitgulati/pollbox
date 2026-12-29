@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { KeyRound, LayoutList, Plus } from "lucide-react";
+import { KeyRound, LayoutList, Plus, UserRound } from "lucide-react";
 import { currentUser } from "@/lib/auth";
 import { Logo } from "@/components/Logo";
 import { Credit } from "@/components/Credit";
@@ -21,6 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Link href="/dashboard" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><LayoutList size={16} />Polls</Link>
           <Link href="/dashboard/polls/new" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><Plus size={16} />New poll</Link>
           <Link href="/dashboard/connect" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><KeyRound size={16} />Connect AI</Link>
+          <Link href="/dashboard/account" className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface"><UserRound size={16} />Account</Link>
         </nav>
         <div className="mt-auto space-y-2"><p className="max-w-full truncate text-xs text-muted" title={user.email}>{user.email}</p><LogoutButton /><Credit className="border-t border-line pt-3" /></div>
       </aside>

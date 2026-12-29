@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { KeyRound, LayoutList, Menu, Plus, X } from "lucide-react";
+import { KeyRound, LayoutList, Menu, Plus, UserRound, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { LogoutButton } from "./LogoutButton";
 
@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/dashboard", label: "Polls", Icon: LayoutList },
   { href: "/dashboard/polls/new", label: "New poll", Icon: Plus },
   { href: "/dashboard/connect", label: "Connect AI", Icon: KeyRound },
+  { href: "/dashboard/account", label: "Account", Icon: UserRound },
 ];
 
 /** Phone header with a hamburger menu. The desktop sidebar takes over from the md breakpoint. */

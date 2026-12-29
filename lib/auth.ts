@@ -52,6 +52,12 @@ export async function verifyLogin(email: string, password: string): Promise<User
   return data && ok ? { id: data.id, email: data.email } : null;
 }
 
+/** Permanently removes the account; sessions, keys, polls, responses and OAuth records cascade. */
+export async function deleteUser(id: string) {
+  const { error } = await db().from("app_users").delete().eq("id", id);
+  if (error) throw new PollError("db", `Database error: ${error.message}`);
+}
+
 // ---- sessions ----
 /** Creates a session row and returns the raw cookie value (only its hash is stored). */
 export async function createSession(userId: string): Promise<string> {

@@ -41,6 +41,15 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
     } else setError(data.error ?? "Something went wrong");
   }
 
+  async function remove() {
+    if (!window.confirm("Remove your response and the details saved with it?")) return;
+    setBusy(true);
+    const res = await api("/api/vote", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug }) });
+    if (res.ok || res.status === 404) return window.location.reload();
+    setBusy(false);
+    setError(res.data.error ?? "Something went wrong");
+  }
+
   // Already voted, or the poll is closed: read-only list with the visitor's pick marked. No counts or percentages.
   if (chosen.length > 0 || closed) {
     return (
@@ -60,6 +69,8 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
           })}
         </ul>
         {total >= MIN_VOLUME_TO_SHOW_TOTAL && <p className="text-sm text-muted">{total} votes total</p>}
+        {chosen.length > 0 && <button className="min-h-10 text-sm text-muted underline underline-offset-4 hover:text-ink" onClick={remove} disabled={busy}>Remove my response</button>}
+        {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       </div>
     );
   }
@@ -85,6 +96,7 @@ export function VoteForm({ slug, options, votedOptionIds, maxChoices, closed, to
         <input id="voter-name" className="input" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
       </div>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      <p className="text-xs text-muted">Your name, answer, IP address, browser and device type are saved and shown to the person who created this poll. You can remove your response from this page later.</p>
       <button className="btn-primary w-full !py-3" onClick={vote} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />}Submit vote</button>
     </div>
   );

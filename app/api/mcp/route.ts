@@ -4,6 +4,7 @@ import { z } from "zod";
 import { authenticateKey, type AiAuth } from "@/lib/apikeys";
 import { authenticateAccessToken, resourceMetadataUrl } from "@/lib/oauth";
 import { hasScope } from "@/lib/scopes";
+import { setPollSource } from "@/lib/events";
 import { appUrl, closePoll, createPoll, getPoll, getResults, publishPoll, publicUrl, updatePoll, type Poll } from "@/lib/polls";
 import { PollError } from "@/lib/supabase";
 import { descriptionSchema, titleSchema } from "@/lib/validation";
@@ -60,7 +61,11 @@ function buildServer({ userId, scopes }: AiAuth, sendIcons: boolean) {
       annotations: { destructiveHint: false },
       description: "Create a new poll in draft status. Returns the poll_id. Call publish_poll afterwards to get a public URL.",
       inputSchema: { title: titleSchema, description: descriptionSchema.optional(), options, max_choices: maxChoices.optional() },
-    }, (args) => run(async () => summary(await createPoll(args, userId))));
+    }, (args) => run(async () => {
+      const poll = await createPoll(args, userId);
+      await setPollSource(poll.id, "assistant");
+      return summary(poll);
+    }));
 
     server.registerTool("update_poll", {
       title: "Edit poll",
